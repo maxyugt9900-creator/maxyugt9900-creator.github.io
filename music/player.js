@@ -1,6 +1,33 @@
 (() => {
-  const audioUrl = new URL("last-resort.mp3", document.currentScript.src).href;
-  const playlist = [{ title: "互いの最終手段（ラスト・リゾート）", src: audioUrl }];
+  const playlist = [
+  {
+    "title": "互いの最終手段（ラスト・リゾート）",
+    "file": "last-resort.mp3"
+  },
+  {
+    "title": "THE UNIVERSE",
+    "file": "the-universe.mp3"
+  },
+  {
+    "title": "Win Tough Fight! (Guitar Ver.)",
+    "file": "win-tough-fight.mp3"
+  },
+  {
+    "title": "静かなる戦術（タクティクス）",
+    "file": "quiet-tactics.mp3"
+  },
+  {
+    "title": "流星、夜を切り裂いて",
+    "file": "shooting-star.mp3"
+  }
+].map(track => ({
+    title: track.title,
+    src: new URL(track.file, document.currentScript.src).href
+  }));
+  const sharedCount = playlist.length;
+  function savedTrack(state) {
+    return Number.isInteger(state.track) && state.track >= 0 && state.track < sharedCount ? state.track : 0;
+  }
   let panel = document.querySelector(".music-player");
   if (!panel) {
     const host = document.createElement("div");
@@ -37,7 +64,7 @@
     const value = localStorage.getItem(volumeKey);
     if (value !== null && Number.isFinite(Number(value))) savedVolume = Math.min(1, Math.max(0, Number(value)));
   } catch {}
-  let current = 0;
+  let current = savedTrack(state);
   let desiredPlaying = state.playing === true;
   let resumeTime = Number.isFinite(state.time) && state.time >= 0 ? state.time : 0;
   let pendingResume = false;
@@ -45,8 +72,9 @@
   function saveState() {
     try {
       sessionStorage.setItem(sessionKey, JSON.stringify({
-        playing: desiredPlaying && current === 0,
-        time: current === 0 ? (resumeTime || audio.currentTime || 0) : 0
+        playing: desiredPlaying && current < sharedCount,
+        track: current < sharedCount ? current : 0,
+        time: current < sharedCount ? (resumeTime || audio.currentTime || 0) : 0
       }));
     } catch {}
   }
@@ -110,7 +138,7 @@
   refreshOptions();
   audio.volume = savedVolume;
   volume.value = String(savedVolume);
-  switchTrack(0, desiredPlaying, resumeTime);
+  switchTrack(current, desiredPlaying, resumeTime);
   select.addEventListener("change", () => switchTrack(Number(select.value)));
   play.addEventListener("click", () => {
     if (audio.paused) start();
@@ -155,7 +183,7 @@
         audio.volume = Math.min(1, Math.max(0, Number(value)));
         volume.value = String(audio.volume);
       }
-      switchTrack(0, saved.playing === true, Number.isFinite(saved.time) ? Math.max(0, saved.time) : 0);
+      switchTrack(savedTrack(saved), saved.playing === true, Number.isFinite(saved.time) ? Math.max(0, saved.time) : 0);
     } catch {}
   });
   get("music-add").addEventListener("click", () => filePicker.click());
