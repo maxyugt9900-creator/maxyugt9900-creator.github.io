@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>皮卡丘排球｜經典還原版</title>
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;background:#171b2b;color:#fff;font-family:system-ui,"Microsoft JhengHei",sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:18px}
+  .wrap{width:min(100%,1000px)}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px;flex-wrap:wrap}
+  h1{font-size:clamp(20px,3vw,30px);margin:0;color:#ffe36e;letter-spacing:1px}
+  .sub{color:#b8c1d9;font-size:13px}
+  .stage{background:#28314c;border:3px solid #65749c;border-radius:14px;padding:10px;box-shadow:0 18px 50px #0008}
+  canvas{display:block;width:100%;height:auto;border-radius:7px;background:#a9ddf2;image-rendering:pixelated}
+  .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+  .score{font-size:22px;font-weight:800;color:#ffe36e;letter-spacing:2px}
+  .hint{font-size:13px;color:#cbd3e8}
+  button{background:#ffdf55;color:#292333;border:0;border-radius:9px;padding:10px 17px;font-weight:800;cursor:pointer}
+  button:hover{filter:brightness(1.08)}
+  .help{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .mobile-controls{display:none;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-top:12px;touch-action:none;user-select:none}
+  .control-cluster{display:flex;gap:9px;align-items:center}
+  .touch-btn{width:68px;height:58px;border:2px solid #8392b8;border-radius:14px;background:#303b5b;color:#fff;font-size:24px;font-weight:900;box-shadow:0 4px 0 #171e32;touch-action:none;user-select:none;-webkit-user-select:none}
+  .touch-btn:active,.touch-btn.active{background:#ffdf55;color:#292333;transform:translateY(3px);box-shadow:0 1px 0 #171e32}
+  .touch-btn.jump{width:86px;background:#ffdf55;color:#292333;font-size:17px}
+  .panel{background:#222941;border:1px solid #3d496c;border-radius:10px;padding:11px 14px;color:#dce3f6;font-size:13px;line-height:1.7}
+  .panel b{color:#ffe36e}
+  @media(max-width:700px){
+    body{padding:8px;align-items:flex-start}
+    .stage{padding:5px;border-width:2px}
+    .mobile-controls{display:grid}
+    .help{grid-template-columns:1fr}
+    .hint{width:100%}
+    .touch-btn{width:min(18vw,68px);height:58px}
+    .touch-btn.jump{width:min(24vw,86px)}
+    header{margin-bottom:8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div><h1>⚡ 皮卡丘排球</h1><div class="sub">經典還原版・單人對電腦</div></div><div class="score" id="score">你 0　－　0 電腦</div></header>
+  <div class="stage"><canvas id="game" width="960" height="540" aria-label="皮卡丘排球遊戲"></canvas></div>
+  <div class="bar"><div class="hint" id="status">按「開始／重新開始」開始比賽。先得 5 分獲勝！</div><button id="restart">開始／重新開始</button></div>
+  <div class="mobile-controls" aria-label="手機觸控操作">
+    <div class="control-cluster">
+      <button class="touch-btn" data-key="ArrowLeft" aria-label="向左">◀</button>
+      <button class="touch-btn" data-key="ArrowRight" aria-label="向右">▶</button>
+    </div>
+    <div></div>
+    <div class="control-cluster" style="justify-content:flex-end">
+      <button class="touch-btn jump" data-action="jump">跳躍</button>
+    </div>
+  </div>
+  <div class="help">
+    <div class="panel"><b>玩家操作</b><br>← / → 或 A / D：左右移動<br>↑ 或 W：跳躍<br>空白鍵：開始發球（準備期間）</div>
+    <div class="panel"><b>遊戲規則</b><br>把球打到對方場地得 1 分。球落在自己場地則對方得分。先拿到 5 分獲勝。<br>提示：跳起來在高點擊球，較容易打出強力回擊。</div>
+  </div>
+</div>
+<script>
+(() => {
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const scoreEl=document.getElementById('score'),statusEl=document.getElementById('status');
+const W=960,H=540,FLOOR=450,NET_X=480,NET_H=105,WIN=5;
+let keys={},running=false,over=false,playerScore=0,aiScore=0,serveTimer=0,serveTo=1,last=0;
+const p={x:245,y:FLOOR-44,vx:0,vy:0,r:35,onGround:true,face:1,flash:0};
+const ai={x:715,y:FLOOR-44,vx:0,vy:0,r:35,onGround:true,face:-1,flash:0};
+const ball={x:270,y:260,vx:4,vy:-3,r:16,spin:0};
+function resetPositions(){
+ p.x=245;p.y=FLOOR-44;p.vx=p.vy=0;p.onGround=true;
+ ai.x=715;ai.y=FLOOR-44;ai.vx=ai.vy=0;ai.onGround=true;
+ ball.x=serveTo===1?270:690;ball.y=260;ball.vx=0;ball.vy=0;ball.spin=0;
+ serveTimer=1.15;
+}
+function newGame(){playerScore=aiScore=0;serveTo=1;over=false;running=true;resetPositions();updateScore();statusEl.textContent='比賽開始！用方向鍵移動、跳躍並把球打過網。'}
+function updateScore(){scoreEl.textContent=`你 ${playerScore}　－　${aiScore} 電腦`;}
+function score(side){
+ if(side===0)playerScore++;else aiScore++;
+ updateScore();
+ if(playerScore>=WIN||aiScore>=WIN){over=true;running=false;statusEl.textContent=playerScore>aiScore?'🏆 你贏了！按重新開始再戰一場。':'電腦獲勝！再試一次，掌握起跳時機。';}
+ else {serveTo=side===0?-1:1;statusEl.textContent=side===0?'漂亮！你得分。':'電腦得分，調整站位再接球。';resetPositions();}
+}
+function jump(c){if(c.onGround){c.vy=-11.8;c.onGround=false;}}
+function moveChar(c,dir,lo,hi,dt){
+ c.vx=dir*5.2;c.x+=c.vx*dt*60;c.x=Math.max(lo,Math.min(hi,c.x));
+ if(c.y<FLOOR-44||!c.onGround){c.vy+=0.55*dt*60;c.y+=c.vy*dt*60;if(c.y>=FLOOR-44){c.y=FLOOR-44;c.vy=0;c.onGround=true;}}
+}
+function collideBall(c,isPlayer){
+ const cx=c.x,cy=c.y-2,dx=ball.x-cx,dy=ball.y-cy;
+ const dist=Math.hypot(dx,dy),min=ball.r+c.r;
+ if(dist<min){
+  let nx=dx/(dist||1),ny=dy/(dist||1);
+  if(ny>0.72 && ball.y<c.y-5)ny=-0.55;
+  const overlap=min-dist;ball.x+=nx*overlap;ball.y+=ny*overlap;
+  const power=isPlayer?7.6:6.7;
+  ball.vx=nx*power+(isPlayer?1.5:-1.5);
+  ball.vy=ny*power-2.4;
+  if(ball.vy> -3)ball.vy=-3.5;
+  ball.spin+=(isPlayer?0.16:-0.13);
+  c.flash=0.12;
+ }
+}
+function update(dt){
+ if(!running)return;
+ if(serveTimer>0){
+  serveTimer-=dt;
+  if(serveTimer<=0){ball.vx=serveTo===1?4.4:-4.4;ball.vy=-5.3;}
+  return;
+ }
+ const left=keys.ArrowLeft||keys.KeyA,right=keys.ArrowRight||keys.KeyD;
+ moveChar(p,(right?1:0)-(left?1:0),40,NET_X-48,dt);
+ const aiTarget=ball.x>NET_X+5?ball.x+ball.vx*7:710;
+ let aiDir=0;
+ if(ai.x<aiTarget-16)aiDir=1;else if(ai.x>aiTarget+16)aiDir=-1;
+ moveChar(ai,aiDir,NET_X+48,920,dt);
+ // AI anticipates and jumps when the ball is approaching its side.
+ if(ball.x>NET_X+10 && ball.vx>0 && ball.y>ai.y-175 && ball.y<ai.y+40 && Math.abs(ball.x-ai.x)<135 && ai.onGround)jump(ai);
+ if(ball.x<NET_X-10)collideBall(p,true);else collideBall(ai,false);
+ // Ball physics
+ ball.vy+=0.27*dt*60;ball.x+=ball.vx*dt*60;ball.y+=ball.vy*dt*60;
+ ball.spin*=0.995;
+ // Side walls
+ if(ball.x<ball.r){ball.x=ball.r;ball.vx=Math.abs(ball.vx)*0.85;}
+ if(ball.x>W-ball.r){ball.x=W-ball.r;ball.vx=-Math.abs(ball.vx)*0.85;}
+ // Net collision
+ if(ball.x+ball.r>NET_X-5 && ball.x-ball.r<NET_X+5 && ball.y>FLOOR-NET_H-ball.r){
+  if(ball.y<FLOOR-NET_H+8){ball.y=FLOOR-NET_H-ball.r;ball.vy=-Math.abs(ball.vy)*0.55;}
+  else {if(ball.x<NET_X)ball.x=NET_X-5-ball.r;else ball.x=NET_X+5+ball.r;ball.vx*=-0.72;}
+ }
+ // Ground bounce / point
+ if(ball.y+ball.r>=FLOOR){
+  ball.y=FLOOR-ball.r;
+  if(Math.abs(ball.vy)>2.2){ball.vy=-Math.abs(ball.vy)*0.48;ball.vx*=0.88;}
+  else {score(ball.x<NET_X?1:0);}
+ }
+ p.flash=Math.max(0,p.flash-dt);ai.flash=Math.max(0,ai.flash-dt);
+}
+function pikachu(c,flip){
+ ctx.save();ctx.translate(c.x,c.y);ctx.scale(flip?-1:1,1);
+ const yellow='#ffd83d',dark='#5a3c24';
+ // ears
+ ctx.fillStyle=yellow;ctx.beginPath();ctx.moveTo(-23,-35);ctx.lineTo(-38,-78);ctx.lineTo(-12,-52);ctx.closePath();ctx.fill();
+ ctx.beginPath();ctx.moveTo(19,-37);ctx.lineTo(34,-79);ctx.lineTo(12,-51);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#30232a';ctx.beginPath();ctx.moveTo(-38,-78);ctx.lineTo(-34,-67);ctx.lineTo(-28,-70);ctx.closePath();ctx.fill();
+ ctx.beginPath();ctx.moveTo(34,-79);ctx.lineTo(30,-67);ctx.lineTo(25,-71);ctx.closePath();ctx.fill();
+ // body
+ ctx.fillStyle=yellow;ctx.beginPath();ctx.ellipse(0,-24,31,30,0,0,Math.PI*2);ctx.fill();
+ // arms and feet
+ ctx.strokeStyle=yellow;ctx.lineWidth=11;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(-24,-24);ctx.lineTo(-38,-10);ctx.moveTo(24,-24);ctx.lineTo(37,-12);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(-13,-1);ctx.lineTo(-19,4);ctx.moveTo(13,-1);ctx.lineTo(20,4);ctx.stroke();
+ // tail zigzag
+ ctx.strokeStyle=yellow;ctx.lineWidth=10;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(27,-26);ctx.lineTo(42,-37);ctx.lineTo(36,-47);ctx.lineTo(53,-53);ctx.stroke();
+ // face
+ ctx.fillStyle=dark;ctx.beginPath();ctx.arc(-11,-31,3.2,0,7);ctx.arc(11,-31,3.2,0,7);ctx.fill();
+ ctx.fillStyle='#ed6658';ctx.beginPath();ctx.arc(-23,-19,6,0,7);ctx.arc(23,-19,6,0,7);ctx.fill();
+ ctx.strokeStyle=dark;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-4,-16);ctx.quadraticCurveTo(0,-12,4,-16);ctx.stroke();
+ if(c.flash>0){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-25,40,0,7);ctx.stroke();}
+ ctx.restore();
+}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ // sky / stands
+ const sky=ctx.createLinearGradient(0,0,0,FLOOR);sky.addColorStop(0,'#8bd3f0');sky.addColorStop(1,'#d8f1ef');ctx.fillStyle=sky;ctx.fillRect(0,0,W,FLOOR);
+ ctx.fillStyle='#d8c6a4';ctx.fillRect(0,0,W,95);
+ for(let i=0;i<18;i++){ctx.fillStyle=i%2?'#f6e5c5':'#b7d8cf';ctx.fillRect(i*56,15,36,58);}
+ // clouds
+ ctx.fillStyle='#ffffffaa';for(let x of [120,360,670,840]){ctx.beginPath();ctx.arc(x,105,20,0,7);ctx.arc(x+22,100,25,0,7);ctx.arc(x+45,107,18,0,7);ctx.fill();}
+ // court
+ ctx.fillStyle='#e8a64e';ctx.fillRect(0,FLOOR,W,H-FLOOR);
+ ctx.fillStyle='#f5c16c';ctx.fillRect(0,FLOOR+8,W,H-FLOOR-8);
+ ctx.strokeStyle='#fff1d3';ctx.lineWidth=4;ctx.strokeRect(8,FLOOR+2,W-16,82);ctx.beginPath();ctx.moveTo(NET_X,FLOOR);ctx.lineTo(NET_X,H);ctx.stroke();
+ // net
+ ctx.fillStyle='#f7f1df';ctx.fillRect(NET_X-5,FLOOR-NET_H,10,NET_H);
+ ctx.strokeStyle='#8b8b8b';ctx.lineWidth=1;for(let y=FLOOR-NET_H+5;y<FLOOR;y+=10){ctx.beginPath();ctx.moveTo(NET_X-13,y);ctx.lineTo(NET_X+13,y);ctx.stroke();}
+ ctx.fillStyle='#fff';ctx.fillRect(NET_X-13,FLOOR-NET_H-5,26,7);
+ // score labels
+ ctx.fillStyle='#38425b';ctx.font='bold 19px system-ui';ctx.textAlign='center';ctx.fillText('PLAYER',240,42);ctx.fillText('CPU',720,42);
+ pikachu(p,false);pikachu(ai,true);
+ // ball shadow and ball
+ ctx.fillStyle='#0002';ctx.beginPath();ctx.ellipse(ball.x,FLOOR-2,ball.r*1.2,5,0,0,7);ctx.fill();
+ ctx.save();ctx.translate(ball.x,ball.y);ctx.rotate(ball.spin);
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,ball.r,0,7);ctx.fill();ctx.strokeStyle='#555';ctx.lineWidth=2;ctx.stroke();
+ ctx.strokeStyle='#e75a42';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,ball.r*.72,-1.2,1.2);ctx.stroke();ctx.beginPath();ctx.arc(0,0,ball.r*.72,1.9,4.3);ctx.stroke();ctx.restore();
+ if(serveTimer>0&&running){ctx.fillStyle='#24314a';ctx.font='bold 30px system-ui';ctx.fillText('準備發球！',NET_X,190);}
+ if(!running){
+  ctx.fillStyle='#172238bb';ctx.fillRect(0,0,W,H);
+  ctx.textAlign='center';ctx.fillStyle='#ffe36e';ctx.font='bold 42px system-ui';
+  ctx.fillText(over?(playerScore>aiScore?'YOU WIN!':'CPU WIN!'):'皮卡丘排球',W/2,235);
+  ctx.fillStyle='#fff';ctx.font='20px system-ui';ctx.fillText(over?'按下方按鈕再來一場':'按「開始／重新開始」進入比賽',W/2,280);
+ }
+}
+function loop(t){const dt=Math.min((t-last)/1000||0,0.033);last=t;update(dt);draw();requestAnimationFrame(loop);}
+document.addEventListener('keydown',e=>{
+ if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))e.preventDefault();
+ keys[e.code]=true;
+ if((e.code==='ArrowUp'||e.code==='KeyW')&&!e.repeat&&running)jump(p);
+ if(e.code==='Space'&&!e.repeat&&running&&serveTimer>0){serveTimer=0;ball.vx=serveTo===1?4.4:-4.4;ball.vy=-5.3;}
+});
+document.addEventListener('keyup',e=>keys[e.code]=false);
+// Touch controls: hold left/right to move; tap/hold jump to jump once per press.
+document.querySelectorAll('.touch-btn[data-key]').forEach(btn=>{
+ const code=btn.dataset.key;
+ const down=e=>{e.preventDefault();keys[code]=true;btn.classList.add('active');try{btn.setPointerCapture(e.pointerId);}catch(_){}};
+ const up=e=>{e.preventDefault();keys[code]=false;btn.classList.remove('active');};
+ btn.addEventListener('pointerdown',down);
+ btn.addEventListener('pointerup',up);
+ btn.addEventListener('pointercancel',up);
+ btn.addEventListener('lostpointercapture',()=>{keys[code]=false;btn.classList.remove('active');});
+});
+const jumpBtn=document.querySelector('.touch-btn[data-action="jump"]');
+jumpBtn.addEventListener('pointerdown',e=>{
+ e.preventDefault();jumpBtn.classList.add('active');
+ if(running)jump(p);
+ try{jumpBtn.setPointerCapture(e.pointerId);}catch(_){}
+});
+const releaseJump=e=>{e.preventDefault();jumpBtn.classList.remove('active');};
+jumpBtn.addEventListener('pointerup',releaseJump);
+jumpBtn.addEventListener('pointercancel',releaseJump);
+document.getElementById('restart').addEventListener('click',newGame);
+draw();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
