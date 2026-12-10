@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="心流遊戲室收錄皮卡丘排球、特訓 99 與 3D 迷宮。">
+<title>心流遊戲室</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0e18;--ink:#f5f7fd;--muted:#b7c2d6;--border:#2c374e}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 80% 0%,#22223e,transparent 48%),var(--bg);color:var(--ink);font:1rem/1.65 system-ui,"Microsoft JhengHei",sans-serif}
+.wrap{width:min(1120px,calc(100% - 36px));margin:auto}
+header,footer{padding:1.2rem 0;color:var(--muted)}
+header{border-bottom:1px solid var(--border);letter-spacing:.14em;font-weight:750}
+main{padding:clamp(2.5rem,8vw,6rem) 0}
+h1{margin:0 0 2rem;font-size:clamp(2.75rem,7vw,5.5rem);line-height:1;letter-spacing:-.055em}
+.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.card{--accent:#ffdb69;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border);border-radius:16px;background:#121a29}
+.card.training{--accent:#ffa8b9}
+.card.maze{--accent:#71f2d1}
+.art{height:150px;display:grid;place-items:center;position:relative;overflow:hidden;color:var(--accent);background:radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 23%,#111827),#111827 75%);border-bottom:1px solid var(--border)}
+.art::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 19px,#ffffff0a 20px 21px)}
+.ball{width:73px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 28%,#fff7ba,#ffcc4e 50%,#a95813 95%);box-shadow:0 0 38px #ffa9367a}
+.score{font:900 5rem/1 system-ui;text-shadow:0 0 24px #ff749d8c}
+.grid{width:88px;aspect-ratio:1;border:3px solid currentColor;background:repeating-linear-gradient(90deg,transparent 0 15px,#71f2d16e 16px 18px),repeating-linear-gradient(0deg,transparent 0 15px,#71f2d16e 16px 18px);transform:rotate(35deg) skew(-10deg,-10deg);box-shadow:0 0 28px #36d9b875}
+.details{display:flex;flex:1;flex-direction:column;padding:1.25rem}
+h2{margin:0;font-size:1.5rem}
+p{color:var(--muted);margin:.45rem 0 1.2rem}
+.play{display:block;margin-top:auto;padding:.68rem 1rem;border-radius:8px;background:var(--accent);color:#101520;text-align:center;text-decoration:none;font-weight:800}
+.play:hover{filter:brightness(1.12)}
+.play:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+footer{border-top:1px solid var(--border);font-size:.9rem}
+@media(max-width:760px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:500px){.games{grid-template-columns:1fr}.art{height:112px}}
+</style>
+</head>
+<body>
+<header class="wrap">HEARTFLOW ARCADE</header>
+<main class="wrap">
+<h1>心流遊戲室</h1>
+<section class="games" aria-label="遊戲列表">
+  <article class="card">
+    <div class="art" aria-hidden="true"><span class="ball"></span></div>
+    <div class="details"><h2>皮卡丘排球</h2><p>單人對電腦，抓準跳躍時機，把球扣進對方場地。</p><a class="play" href="games/pikachu_volleyball_mobile.html">打排球 →</a></div>
+  </article>
+  <article class="card training">
+    <div class="art" aria-hidden="true"><span class="score">99</span></div>
+    <div class="details"><h2>特訓 99</h2><p>挑戰反應與操作，試著刷新自己的最高紀錄。</p><a class="play" href="games/tokkun99_mobile.html">開始特訓 →</a></div>
+  </article>
+  <article class="card maze">
+    <div class="art" aria-hidden="true"><span class="grid"></span></div>
+    <div class="details"><h2>3D 迷宮</h2><p>從第一人稱視角探索岔路，找出通往出口的路。</p><a class="play" href="games/Labyrinth_3D.html">進入迷宮 →</a></div>
+  </article>
+</section>
+</main>
+<footer class="wrap">心流 · 遊戲作品</footer>
+</body>
+</html>
