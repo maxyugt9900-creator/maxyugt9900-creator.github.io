@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="心流遊戲室收錄皮卡丘排球、特訓 99 與 3D 迷宮。">
+<title>心流遊戲室</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0e18;--ink:#f5f7fd;--muted:#b7c2d6;--border:#2c374e}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 80% 0%,#22223e,transparent 48%),var(--bg);color:var(--ink);font:1rem/1.65 system-ui,"Microsoft JhengHei",sans-serif}
+.wrap{width:min(1120px,calc(100% - 36px));margin:auto}
+header,footer{padding:1.2rem 0;color:var(--muted)}
+header{border-bottom:1px solid var(--border);letter-spacing:.14em;font-weight:750}
+main{padding:clamp(2.5rem,8vw,6rem) 0}
+h1{margin:0 0 2rem;font-size:clamp(2.75rem,7vw,5.5rem);line-height:1;letter-spacing:-.055em}
+.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.card{--accent:#ffdb69;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border);border-radius:16px;background:#121a29}
+.card.training{--accent:#ffa8b9}
+.card.maze{--accent:#71f2d1}
+.art{height:150px;display:grid;place-items:center;position:relative;overflow:hidden;color:var(--accent);background:radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 23%,#111827),#111827 75%);border-bottom:1px solid var(--border)}
+.art::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 19px,#ffffff0a 20px 21px)}
+.ball{width:73px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 28%,#fff7ba,#ffcc4e 50%,#a95813 95%);box-shadow:0 0 38px #ffa9367a}
+.score{font:900 5rem/1 system-ui;text-shadow:0 0 24px #ff749d8c}
+.grid{width:88px;aspect-ratio:1;border:3px solid currentColor;background:repeating-linear-gradient(90deg,transparent 0 15px,#71f2d16e 16px 18px),repeating-linear-gradient(0deg,transparent 0 15px,#71f2d16e 16px 18px);transform:rotate(35deg) skew(-10deg,-10deg);box-shadow:0 0 28px #36d9b875}
+.details{display:flex;flex:1;flex-direction:column;padding:1.25rem}
+h2{margin:0;font-size:1.5rem}
+p{color:var(--muted);margin:.45rem 0 1.2rem}
+.play{display:block;margin-top:auto;padding:.68rem 1rem;border-radius:8px;background:var(--accent);color:#101520;text-align:center;text-decoration:none;font-weight:800}
+.play:hover{filter:brightness(1.12)}
+.play:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+footer{border-top:1px solid var(--border);font-size:.9rem}
+@media(max-width:760px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:500px){.games{grid-template-columns:1fr}.art{height:112px}}
+
+.community{margin-top:2.5rem;padding:clamp(1rem,4vw,2rem);border:1px solid var(--border);border-radius:16px;background:#121a29}
+.board-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.6rem}
+#visits{color:#71f2d1;font-weight:750}
+#guestbook-form{display:grid;gap:.5rem}
+#guestbook-form :is(input,textarea,button){font:inherit;border:1px solid var(--border);border-radius:8px;padding:.65rem .8rem}
+#guestbook-form :is(input,textarea){background:#0a0e18;color:var(--ink);width:100%}
+#guestbook-form button{justify-self:start;background:#71f2d1;color:#101520;font-weight:800;cursor:pointer}
+#guestbook-form button:disabled{opacity:.6;cursor:wait}
+#guestbook-form :focus-visible{outline:2px solid #71f2d1;outline-offset:2px}
+#board-status{min-height:1.65em;margin:.65rem 0}
+#messages{padding:0;margin:0;list-style:none}
+#messages li{border-top:1px solid var(--border);padding:.75rem 0;overflow-wrap:anywhere}
+#messages time{margin-inline-start:.75rem;color:var(--muted);font-size:.85rem}
+#messages p{margin:.35rem 0 0;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<header class="wrap">HEARTFLOW ARCADE</header>
+<main class="wrap">
+<h1>心流遊戲室</h1>
+<section class="games" aria-label="遊戲列表">
+  <article class="card">
+    <div class="art" aria-hidden="true"><span class="ball"></span></div>
+    <div class="details"><h2>皮卡丘排球</h2><p>單人對電腦，抓準跳躍時機，把球扣進對方場地。</p><a class="play" href="games/pikachu_volleyball_mobile.html">打排球 →</a></div>
+  </article>
+  <article class="card training">
+    <div class="art" aria-hidden="true"><span class="score">99</span></div>
+    <div class="details"><h2>特訓 99</h2><p>挑戰反應與操作，試著刷新自己的最高紀錄。</p><a class="play" href="games/tokkun99_mobile.html">開始特訓 →</a></div>
+  </article>
+  <article class="card maze">
+    <div class="art" aria-hidden="true"><span class="grid"></span></div>
+    <div class="details"><h2>3D 迷宮</h2><p>從第一人稱視角探索岔路，找出通往出口的路。</p><a class="play" href="games/Labyrinth_3D.html">進入迷宮 →</a></div>
+  </article>
+</section>
+<section class="community" aria-labelledby="board-title">
+  <div class="board-heading">
+    <h2 id="board-title">留言板</h2>
+    <p id="visits">造訪次數載入中…</p>
+  </div>
+  <p id="board-mode"></p>
+  <form id="guestbook-form">
+    <label for="nickname">暱稱（選填）</label>
+    <input id="nickname" maxlength="24" placeholder="匿名玩家">
+    <label for="message">留言</label>
+    <textarea id="message" rows="3" maxlength="280" required placeholder="分享你的戰績或遊戲心得"></textarea>
+    <button type="submit">送出留言</button>
+  </form>
+  <p id="board-status" role="status"></p>
+  <ul id="messages" aria-label="最新留言"></ul>
+</section>
+<script>
+const settings = {
+  url: "",
+  publishableKey: "",
+};
+const shared = Boolean(settings.url && settings.publishableKey);
+const form = document.querySelector("#guestbook-form");
+const nickname = document.querySelector("#nickname");
+const message = document.querySelector("#message");
+const status = document.querySelector("#board-status");
+const visits = document.querySelector("#visits");
+const list = document.querySelector("#messages");
+const submit = form.querySelector("button");
+const storageKey = "heartflow-arcade-community-v1";
+const dateFormat = new Intl.DateTimeFormat("zh-TW", { dateStyle: "medium", timeStyle: "short" });
+document.querySelector("#board-mode").textContent = shared
+  ? "留言會公開顯示。"
+  : "本機試用。留言和計數只儲存在這個瀏覽器。";
+
+function localState() {
+  return JSON.parse(localStorage.getItem(storageKey)) ?? { visits: 0, messages: [] };
+}
+
+async function rpc(name, body = {}) {
+  const response = await fetch(settings.url.replace(/\/$/, "") + "/rest/v1/rpc/" + name, {
+    method: "POST",
+    headers: { apikey: settings.publishableKey, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) throw new Error("Request failed");
+  return response.json();
+}
+
+function render(messages) {
+  list.replaceChildren();
+  if (!messages.length) {
+    const empty = document.createElement("li");
+    empty.textContent = "還沒有留言。";
+    list.append(empty);
+    return;
+  }
+  for (const item of messages) {
+    const entry = document.createElement("li");
+    const author = document.createElement("strong");
+    const time = document.createElement("time");
+    const content = document.createElement("p");
+    author.textContent = item.nickname;
+    time.dateTime = item.created_at;
+    time.textContent = dateFormat.format(new Date(item.created_at));
+    content.textContent = item.message;
+    entry.append(author, time, content);
+    list.append(entry);
+  }
+}
+
+async function initialize() {
+  submit.disabled = true;
+  try {
+    if (shared) {
+      const results = await Promise.allSettled([rpc("heartflow_visit"), rpc("heartflow_messages")]);
+      visits.textContent = results[0].status === "fulfilled"
+        ? "造訪次數 " + Number(results[0].value).toLocaleString("zh-TW")
+        : "造訪次數暫時無法讀取";
+      if (results[1].status === "fulfilled") render(results[1].value);
+      else status.textContent = "暫時無法讀取留言。";
+    } else {
+      const data = localState();
+      data.visits += 1;
+      localStorage.setItem(storageKey, JSON.stringify(data));
+      visits.textContent = "本機造訪次數 " + data.visits;
+      render(data.messages);
+    }
+  } catch {
+    visits.textContent = "造訪次數暫時無法讀取";
+    status.textContent = "瀏覽器無法讀寫本機資料。";
+  } finally {
+    submit.disabled = false;
+  }
+}
+
+let pending;
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  const text = message.value.trim();
+  const name = nickname.value.trim() || "匿名玩家";
+  if (!text) {
+    status.textContent = "請輸入留言內容。";
+    message.focus();
+    return;
+  }
+  submit.disabled = true;
+  status.textContent = "送出中…";
+  try {
+    if (shared) {
+      if (pending?.p_nickname !== name || pending?.p_message !== text) {
+        pending = { p_id: crypto.randomUUID(), p_nickname: name, p_message: text };
+      }
+      render(await rpc("heartflow_post", pending));
+      pending = undefined;
+    } else {
+      const data = localState();
+      data.messages.unshift({ nickname: name, message: text, created_at: new Date().toISOString() });
+      data.messages = data.messages.slice(0, 30);
+      localStorage.setItem(storageKey, JSON.stringify(data));
+      render(data.messages);
+    }
+    message.value = "";
+    status.textContent = "留言已送出。";
+  } catch {
+    status.textContent = "目前無法確認是否已送出，可以再試一次。";
+  } finally {
+    submit.disabled = false;
+  }
+});
+initialize();
+</script>
+</main>
+<footer class="wrap">心流 · 遊戲作品</footer>
+</body>
+</html>
