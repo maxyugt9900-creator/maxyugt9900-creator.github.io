@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="心流的 Duel Links 聖騎士牌組心得，包含系列特色、技能、核心怪獸、超量與聖劍。">
+<title>聖騎士牌組攻略｜心流遊戲室</title>
+<style>
+:root{color-scheme:dark;--bg:#10151b;--panel:#1b222a;--gold:#e4c47b;--cream:#f4efe4;--muted:#bfc6ce;--border:#343e47}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1rem}
+body{margin:0;background:var(--bg);color:var(--cream);font:1rem/1.8 system-ui,"Microsoft JhengHei",sans-serif}
+.wrap{width:min(1100px,calc(100% - 36px));margin:auto}
+header{border-bottom:1px solid var(--border)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1rem 0}
+a{color:var(--gold);text-underline-offset:4px}
+a:focus-visible{outline:2px solid var(--gold);outline-offset:5px}
+.hero{position:relative;overflow:hidden;isolation:isolate;border-bottom:1px solid #594b36;background:radial-gradient(ellipse at 80% 48%,#7c633936,transparent 55%),linear-gradient(120deg,#191d25,#222b31 65%,#231d17)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);align-items:center;gap:2rem;min-height:330px;padding:clamp(2rem,6vw,5rem) 0}
+.kicker{letter-spacing:.16em;font-size:.82rem;font-weight:800;color:var(--gold);margin:0 0 .7rem}
+h1{font-family:Georgia,"Noto Serif TC","PMingLiU",serif;font-size:clamp(2.4rem,6.2vw,5rem);line-height:1.12;letter-spacing:.035em;margin:0 0 1rem}
+.hero p{max-width:35em;color:var(--muted);margin:0}
+.emblem{position:relative;width:min(230px,85%);aspect-ratio:1;justify-self:center;border-radius:50%;border:2px solid #b18e4e;background:radial-gradient(circle,#b28b4426 0 48%,transparent 49%);box-shadow:inset 0 0 0 12px #1a2228,inset 0 0 0 14px #b18e4e55,0 0 45px #d5b46d20;display:grid;place-items:center}
+.emblem::before{content:"";position:absolute;inset:24px;border:1px dashed #c5a76766;border-radius:50%}
+.sword{display:block;position:relative;width:12px;height:66%;background:linear-gradient(90deg,#a7b0bb,#fff4d4 43%,#8c9aa7 51%,#e6d5aa);clip-path:polygon(50% 0,100% 13%,100% 72%,0 72%,0 13%);transform:translateY(-12%)}
+.guard{position:absolute;width:34%;height:8px;top:65%;border-radius:3px;background:linear-gradient(#fff0b2,#987036)}
+.hilt{position:absolute;top:68%;width:10px;height:14%;border-radius:0 0 4px 4px;background:repeating-linear-gradient(25deg,#593a26 0 4px,#c4a366 5px 6px)}
+.hilt::after{content:"";position:absolute;bottom:-8px;left:-4px;width:18px;height:10px;border-radius:50%;background:#d6b36e}
+.layout{display:grid;grid-template-columns:205px minmax(0,1fr);gap:2rem;padding:2.5rem 0 4rem}
+nav{align-self:start;position:sticky;top:1rem;padding:1rem;border:1px solid var(--border);border-radius:12px;background:#181f26}
+nav a{display:block;text-decoration:none;padding:.45rem .2rem;color:var(--cream)}
+nav a:hover{color:var(--gold)}
+h2{font-family:Georgia,"PMingLiU",serif;font-size:1.8rem;line-height:1.3;margin:0 0 1rem;color:var(--gold)}
+section{margin-bottom:3rem}
+section p{margin:.65rem 0}
+.note{padding:.85rem 1rem;border-left:3px solid var(--gold);background:#27271f;color:#e5d4a7;border-radius:0 6px 6px 0}
+.rows{display:grid;gap:.8rem}
+.entry{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1.15rem 1.25rem}
+.entry h3{font-size:1.15rem;margin:0 0 .5rem;color:#fff4d6}
+.entry p{margin:0;color:#dce1e6}
+.entry .tag{display:inline-block;margin-bottom:.5rem;color:var(--gold);font-size:.78rem;letter-spacing:.08em}
+footer{border-top:1px solid var(--border);padding:1.4rem 0;color:var(--muted);font-size:.9rem}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr minmax(85px,25%);gap:.75rem;min-height:200px}.layout{grid-template-columns:1fr;gap:1.5rem}nav{position:static;display:flex;flex-wrap:wrap;gap:.25rem 1rem}nav a{font-size:.9rem}.emblem{width:100%}.emblem::before{inset:12px}.sword{width:7px}.guard{height:5px}.hilt{width:6px}.hilt::after{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="index.html">← 返回心流遊戲室</a><span>心流・Duel Links 攻略</span></div></header>
+<div class="hero"><div class="wrap">
+<div><p class="kicker">YU-GI-OH! DUEL LINKS</p><h1>聖騎士牌組攻略</h1><p>亞瑟王傳說・聖劍裝備・超量控場</p></div>
+<div class="emblem" aria-hidden="true"><span class="sword"></span><span class="guard"></span><span class="hilt"></span></div>
+</div></div>
+<main class="layout wrap">
+<nav aria-label="攻略目錄">
+<a href="#overview">牌組介紹</a>
+<a href="#skills">常用技能</a>
+<a href="#monsters">主牌組怪獸</a>
+<a href="#extra">額外牌組</a>
+<a href="#spells">魔法與陷阱</a>
+</nav>
+<div class="content">
+<section id="overview"><h2>牌組介紹</h2>
+<p>一副以亞瑟王故事為題材的牌組，系列牌多為光、闇屬性的戰士族。主力靠各種裝備卡的加持運作，滿裝之後能形成具有各種抗性的強力超量怪獸。</p>
+<p>聖騎士的優勢在於強大的控場力。在本家裝備的輔助下，擁有抗破、炸牌、檢索等效果，藉此佔據場面優勢。本身打點不高，面對高打點怪獸，可透過五階的阿托利斯效破，或四階的康斯坦丁解場。</p>
+<p>由於系列需要怪獸與裝備魔法互相配合，兩者投入數量不低，留給泛用卡的位置就少。對加拿大蟲、無底陷坑等蓋牌效果也缺乏抵抗力，因此可考慮投入解場魔陷，幫助穩定場面。</p>
+<div class="note"><strong>版本背景｜2021 年 2 月</strong><p>K 社削弱「牌組平衡」後，原則上除了古代遺跡以外的牌型都受到影響，轉而使用其他技能。聖騎士改用其他技能後，穩定度不如以往，但若能湊到天胡起手，依舊是非常強力的牌型。</p><p>以下內容為心流當時的 Duel Links 牌組心得，技能及投入建議依當時環境整理。</p></div>
+</section>
+<section id="skills"><h2>常用技能</h2><div class="rows">
+<article class="entry"><h3>命運抽牌</h3><p>闇遊戲</p></article>
+<article class="entry"><h3>裝備交換</h3><p>龍亞（5D’s）</p></article>
+</div></section>
+<section id="monsters"><h2>主牌組怪獸</h2><div class="rows">
+<article class="entry"><span class="tag">展開・資源回收</span><h3>聖騎士三兄弟</h3><p>召喚後可以再特召兩張手牌的聖騎士，方便連續超量展開。二效果限制必須三張聖騎士站場才能攻擊，但通常會拿去當超量素材，因此影響不大。三效果可以回收資源兼抽牌，是不錯的賺牌手段。</p></article>
+<article class="entry"><span class="tag">核心啟動</span><h3>聖騎士莫德雷德</h3><p>裝備聖劍後，等級上升 1 並變成闇屬性。我方場上沒有其他怪獸時，可從牌組以表側守備表示特殊召喚一體自身以外的聖騎士怪獸，並破壞我方場上一張裝備魔法卡。這是聖騎士牌組的啟動點，特召沒有等級上限，但要注意場上必須只有此卡才能發動。</p></article>
+<article class="entry"><span class="tag">檢索・堆墓</span><h3>聖騎士鮑魯斯</h3><p>透過裝備卡上升等級，配合莫德雷德進行等級 5 超量，也能進行檢索（對方三選一）及堆墓（剩餘送墓），以利超量成功後一口氣裝備大量聖劍。牌組內建議投入 2～3 張，是非常強大的輔助。</p></article>
+<article class="entry"><span class="tag">場面控制</span><h3>聖騎士特里斯坦</h3><p>可以保護打點較低的其他怪獸，避免成為攻擊或效果指定對象。二效果可一回合破壞一張表側卡片。</p></article>
+<article class="entry"><span class="tag">啟動・對手回合展開</span><h3>傳說的預言者梅林</h3><p>可解放自身從牌組特殊召喚聖騎士，並利用墓地效果進行同步或超量召喚。能在戰鬥階段追加展開、躲坑或打回殺，對手回合也有展開空間，是提升系統穩定度的關鍵卡。</p></article>
+<article class="entry"><span class="tag">裝備・抗性</span><h3>懷抱聖劍的王妃桂妮薇爾</h3><p>一效果能反覆裝備到場上的聖騎士，讓二效果發揮作用。可為光屬性怪獸提供破壞抗性，或讓闇屬性怪獸獲得效果破壞對手怪獸的能力，並透過後續裝備形成資源循環。</p></article>
+<article class="entry"><span class="tag">解場・抽牌</span><h3>聖騎士佩里諾奧</h3><p>以裝備在此卡的一張聖劍與對方一體表側怪獸為對象發動，破壞兩者並抽一張卡，此回合不能攻擊。聖劍若能再次裝備，就可減輕資源消耗，兼具抽牌能力與較高的四星打點。</p></article>
+</div></section>
+<section id="extra"><h2>額外牌組</h2><div class="rows">
+<article class="entry"><span class="tag">五階超量・怪獸解場</span><h3>神聖騎士王阿托利斯</h3><p>主力之一，能從墓地拿三種裝備，又能移除素材破壞怪獸。重點是送墓後還能復活等級 4 以上的聖騎士，作為後續資源。</p></article>
+<article class="entry"><span class="tag">四階超量・魔陷壓制</span><h3>聖騎士王阿托利斯</h3><p>同樣在超量召喚時從墓地取得三種裝備加持。二效果移除素材，可非指定破壞魔法、陷阱卡，相當強力。</p></article>
+<article class="entry"><span class="tag">四階超量・彈回解場</span><h3>神聖騎士王康斯坦丁</h3><p>主力解場卡，移除任意數量素材，將對手卡片彈回手牌或額外牌組，能處理具有代破效果的卡。送墓後可從額外牌組特殊召喚聖騎士超量怪獸，並將自身作為素材，持續展開。</p></article>
+</div></section>
+<section id="spells"><h2>魔法與陷阱</h2><div class="rows">
+<article class="entry"><span class="tag">攻擊力</span><h3>聖劍 加拉庭</h3><p>暫時大幅提升攻擊力，適合短時間回殺使用。不過每回合攻擊力會降低，不適合拖長戰局，否則可能比原攻擊力更低。</p></article>
+<article class="entry"><span class="tag">破壞抗性</span><h3>天命的聖劍</h3><p>能抵擋一次破壞，包括戰鬥或不取對象的破壞，提高聖騎士的耐性。對手往往得先破此卡或再次破壞裝備怪獸，形成牽制。</p></article>
+<article class="entry"><span class="tag">打點・回復</span><h3>聖劍卡里班</h3><p>提供少量攻擊力加成和回復能力。</p></article>
+<article class="entry"><span class="tag">清除後台</span><h3>聖劍阿隆戴特</h3><p>可以優先清除對手的蓋牌，防止攻擊時吃坑或打到麻煩的蓋怪。</p></article>
+<article class="entry"><span class="tag">即時裝備</span><h3>榮光的聖騎士團</h3><p>以我方場上一體聖騎士怪獸為對象，從牌組選擇能裝備給該怪獸的裝備魔法卡並裝備。能快速補上一張裝備，對手回合一樣可以使用。心得建議投入 2～3 張，但要注意場上必須有足夠的魔陷區空格。</p></article>
+<article class="entry"><span class="tag">檢索・續航</span><h3>聖劍引導的未來</h3><p>查看牌組最上方的卡，選擇一張加入手牌，其餘依順序放回。也可透過墓地除外效果，特殊召喚我方場上及墓地沒有同名卡的聖騎士。</p></article>
+</div></section>
+</div>
+</main>
+<footer><div class="wrap">心得作者：心流　｜　<a href="index.html">返回遊戲室</a></div></footer>
+</body>
+</html>
