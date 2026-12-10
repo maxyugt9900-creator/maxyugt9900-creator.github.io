@@ -55,6 +55,41 @@ footer{border-top:1px solid var(--border);font-size:.9rem}
 .knight-link .knight-button{border-radius:8px;padding:.7rem 1rem;color:#1b1b1a;background:#e4c47b;font-weight:800;white-space:nowrap}
 .knight-link:hover{border-color:#ffe5a8;background-color:#2a2c26}
 .knight-link:focus-visible{outline:3px solid #e4c47b;outline-offset:4px}
+
+/* Cosmic starfield */
+body {
+  min-height: 100vh;
+  isolation: isolate;
+  background: #040611;
+}
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+body::before {
+  background:
+    radial-gradient(ellipse at 76% 15%, rgba(71, 104, 196, .42), transparent 46%),
+    radial-gradient(ellipse at 16% 52%, rgba(119, 59, 164, .28), transparent 48%),
+    radial-gradient(ellipse at 87% 84%, rgba(16, 122, 151, .24), transparent 48%),
+    linear-gradient(152deg, #040611 12%, #10182d 48%, #07091a 74%, #03050d);
+}
+body::after {
+  background-image:
+    radial-gradient(circle at 17px 29px, #e7f3ff 0 .65px, transparent 1.4px),
+    radial-gradient(circle at 79px 104px, #a5c6ff 0 .85px, transparent 1.65px),
+    radial-gradient(circle at 133px 51px, #fff4d4 0 .55px, transparent 1.25px),
+    radial-gradient(circle at 231px 183px, #dceaff 0 1px, rgba(147, 184, 255, .24) 2px, transparent 5px),
+    radial-gradient(circle at 35px 141px, #c8defd 0 .6px, transparent 1.4px),
+    radial-gradient(circle at 157px 216px, #e5d3ff 0 .8px, transparent 1.6px),
+    radial-gradient(circle at 286px 37px, #f6fbff 0 1.2px, rgba(168, 202, 255, .38) 2.2px, transparent 7px);
+  background-size: 139px 173px, 223px 191px, 251px 127px, 337px 283px, 173px 239px, 311px 257px, 487px 397px;
+  background-position: 0 0, 37px 19px, 81px 56px, 12px 91px, 19px 73px, 67px 12px, 23px 89px;
+  opacity: .84;
+}
 </style>
 </head>
 <body>
