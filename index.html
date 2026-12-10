@@ -90,12 +90,124 @@ body::after {
   background-position: 0 0, 37px 19px, 81px 56px, 12px 91px, 19px 73px, 67px 12px, 23px 89px;
   opacity: .84;
 }
+
+/* Background music player */
+.music-player{display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;margin:0 0 2rem;padding:1rem 1.2rem;border:1px solid #55698b;border-radius:14px;background:#111a2de8;box-shadow:0 8px 28px #02061755}
+.music-info{flex:1 1 210px;min-width:0}
+.music-info label{display:block;color:#b7c8f1;font-size:.78rem;letter-spacing:.08em;font-weight:750}
+.music-info select{width:100%;max-width:370px;margin-top:.35rem;color:var(--ink);background:#0a1221;border:1px solid #425577;border-radius:7px;padding:.5rem;font:inherit;text-overflow:ellipsis}
+.music-controls{display:flex;gap:.45rem;align-items:center}
+.music-player button,.music-add{background:#1e2b43;color:var(--ink);border:1px solid #52678d;border-radius:8px;padding:.45rem .7rem;font:inherit;font-weight:700;cursor:pointer}
+.music-player button:disabled{opacity:.4;cursor:default}
+#music-play{background:#c5d9ff;color:#101a2f;border-color:#c5d9ff;min-width:5rem}
+.music-volume{display:flex;align-items:center;gap:.5rem;font-size:.85rem;color:var(--muted)}
+.music-volume input{width:90px;accent-color:#c5d9ff}
+.music-add{font-size:.85rem}
+.music-player :focus-visible{outline:2px solid #b5d0ff;outline-offset:3px}
+.music-status{flex-basis:100%;margin:0;font-size:.83rem;color:#b7c2d6}
+@media(max-width:500px){.music-player{gap:.7rem;padding:.9rem}.music-info{flex-basis:100%}.music-volume{flex:1}.music-volume input{width:70px}}
 </style>
 </head>
 <body>
 <header class="wrap">HEARTFLOW ARCADE</header>
 <main class="wrap">
 <h1>心流遊戲室</h1>
+
+<section class="music-player" aria-label="背景音樂播放器">
+  <div class="music-info">
+    <label for="music-track">背景音樂 · BGM</label>
+    <select id="music-track"></select>
+  </div>
+  <div class="music-controls">
+    <button type="button" id="music-prev" aria-label="上一首" title="上一首">⏮</button>
+    <button type="button" id="music-play" aria-label="播放背景音樂">▶ 播放</button>
+    <button type="button" id="music-next" aria-label="下一首" title="下一首">⏭</button>
+  </div>
+  <label class="music-volume" for="music-volume">音量 <input id="music-volume" type="range" min="0" max="1" step="0.05" value="0.35"></label>
+  <input id="music-local" type="file" accept="audio/*,.mp3" multiple hidden>
+  <button type="button" class="music-add" id="music-add">加入歌曲 +</button>
+  <p class="music-status" id="music-status" role="status">按下播放啟動背景音樂。可加入本機歌曲切換播放。</p>
+  <audio id="music-audio" preload="none"></audio>
+</section>
+<script>
+(() => {
+  const playlist = [
+    { title: "互いの最終手段（ラスト・リゾート）", src: "music/last-resort.mp3" }
+  ];
+  const audio = document.getElementById("music-audio");
+  const select = document.getElementById("music-track");
+  const play = document.getElementById("music-play");
+  const previous = document.getElementById("music-prev");
+  const next = document.getElementById("music-next");
+  const volume = document.getElementById("music-volume");
+  const filePicker = document.getElementById("music-local");
+  const status = document.getElementById("music-status");
+  let current = 0;
+
+  function refreshOptions() {
+    select.replaceChildren();
+    playlist.forEach((track, index) => {
+      const option = document.createElement("option");
+      option.value = String(index);
+      option.textContent = track.title;
+      select.append(option);
+    });
+    select.value = String(current);
+    previous.disabled = next.disabled = playlist.length < 2;
+  }
+  function updatePlayButton() {
+    play.textContent = audio.paused ? "▶ 播放" : "Ⅱ 暫停";
+    play.setAttribute("aria-label", audio.paused ? "播放背景音樂" : "暫停背景音樂");
+  }
+  async function start() {
+    try {
+      await audio.play();
+      status.textContent = "正在播放 " + playlist[current].title;
+    } catch (error) {
+      if (error.name !== "AbortError") status.textContent = "目前無法播放，請重新選擇歌曲或點擊播放。";
+    }
+    updatePlayButton();
+  }
+  function switchTrack(index, resume = !audio.paused) {
+    current = (index + playlist.length) % playlist.length;
+    audio.src = playlist[current].src;
+    select.value = String(current);
+    status.textContent = "已選擇 " + playlist[current].title;
+    if (resume) start();
+    else updatePlayButton();
+  }
+  refreshOptions();
+  audio.volume = Number(volume.value);
+  switchTrack(0, false);
+  select.addEventListener("change", () => switchTrack(Number(select.value)));
+  play.addEventListener("click", () => {
+    if (audio.paused) start();
+    else { audio.pause(); status.textContent = "已暫停"; }
+  });
+  previous.addEventListener("click", () => switchTrack(current - 1));
+  next.addEventListener("click", () => switchTrack(current + 1));
+  volume.addEventListener("input", () => { audio.volume = Number(volume.value); });
+  audio.addEventListener("play", updatePlayButton);
+  audio.addEventListener("pause", updatePlayButton);
+  audio.addEventListener("ended", () => switchTrack(current + 1, true));
+  audio.addEventListener("error", () => {
+    status.textContent = "歌曲讀取失敗，請選擇其他歌曲。";
+    updatePlayButton();
+  });
+  document.getElementById("music-add").addEventListener("click", () => filePicker.click());
+  filePicker.addEventListener("change", () => {
+    const files = Array.from(filePicker.files);
+    const tracks = files.filter(file => file.type.startsWith("audio/") || /\.(mp3|wav|ogg|m4a|aac|flac)$/i.test(file.name));
+    for (const file of tracks) playlist.push({
+      title: file.name.replace(/\.[^.]+$/, ""),
+      src: URL.createObjectURL(file)
+    });
+    refreshOptions();
+    status.textContent = tracks.length ? "已加入 " + tracks.length + " 首本機歌曲，請選擇播放。" : "請選擇支援的音訊檔案。";
+    filePicker.value = "";
+  });
+})();
+</script>
 <section class="games" aria-label="遊戲列表">
   <article class="card">
     <div class="art" aria-hidden="true"><span class="ball"></span></div>
