@@ -39,8 +39,10 @@
     container.innerHTML = "<section class=\"music-player\" aria-label=\"背景音樂播放器\">\n  <div class=\"music-info\">\n    <label for=\"music-track\">背景音樂 · BGM</label>\n    <select id=\"music-track\"></select>\n  </div>\n  <div class=\"music-controls\">\n    <button type=\"button\" id=\"music-prev\" aria-label=\"上一首\" title=\"上一首\">⏮</button>\n    <button type=\"button\" id=\"music-play\" aria-label=\"播放背景音樂\">▶ 播放</button>\n    <button type=\"button\" id=\"music-next\" aria-label=\"下一首\" title=\"下一首\">⏭</button>\n  </div>\n  <label class=\"music-volume\" for=\"music-volume\">音量 <input id=\"music-volume\" type=\"range\" min=\"0\" max=\"1\" step=\"0.05\" value=\"0.35\"></label>\n  <input id=\"music-local\" type=\"file\" accept=\"audio/*,.mp3\" multiple hidden>\n  <button type=\"button\" class=\"music-add\" id=\"music-add\">加入歌曲 +</button>\n  <p class=\"music-status\" id=\"music-status\" role=\"status\">按下播放啟動背景音樂。可加入本機歌曲切換播放。</p>\n  <audio id=\"music-audio\" preload=\"none\"></audio>\n</section>";
     panel = container.firstElementChild;
     shadow.append(style, panel);
+    const mount = document.querySelector("[data-bgm-mount]");
     const anchor = document.querySelector("header") || document.querySelector("h1");
-    if (anchor) anchor.after(host);
+    if (mount) mount.append(host);
+    else if (anchor) anchor.after(host);
     else document.body.prepend(host);
     for (const event of ["keydown", "keyup", "keypress"]) {
       host.addEventListener(event, e => e.stopPropagation());

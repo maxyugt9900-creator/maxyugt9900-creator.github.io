@@ -9,6 +9,8 @@
 </style>
 </head><body>
 <header class="wrap"><a href="index.html">← HEARTFLOW ARCADE</a><span>心流・格鬥引擎研究室</span></header>
+<div class="wrap" data-bgm-mount></div>
+
 <main class="wrap">
 <div class="hero">
 <div><div class="eyebrow">FIGHTING GAME ENGINE / RESEARCH LAB</div><h1>M.U.G.E.N</h1><h2>讓格鬥遊戲由你定義</h2><p class="lead">由 Elecbyte 開發的可擴充 2D 格鬥引擎。從角色動畫、招式判定，到場景及電腦對手的行為，你可以建立屬於自己的格鬥世界。</p><span class="tag">2D 格鬥引擎</span><span class="tag">角色製作</span><span class="tag">AI 戰術研究</span><p><a class="btn" href="#start">開始探索 ↓</a></p></div>
@@ -40,4 +42,4 @@ trigger1 = P2BodyDist X &lt; 60
 trigger1 = Ctrl</pre><p>這只是觸發條件片段，須配合角色既有 State Controller、招式狀態及其他條件，不應單獨貼上就期待生效。</p></div></div><p class="note">修改前備份，先搜尋角色內的 AILevel、AILV、var 及相關啟動條件；不要直接假定某個 var 編號一定代表難度。</p></section>
 <section id="study"><h2>05｜心流式格鬥 AI 研究</h2><div class="grid"><article class="card"><span class="num">01 / 觀察</span><h3>攻擊與防守</h3><p>量測招式使用頻率、格擋率、有效命中及受擊情況。</p></article><article class="card"><span class="num">02 / 拆解</span><h3>決策條件</h3><p>辨認距離、狀態、氣量、對手行為與難度之間的關係。</p></article><article class="card"><span class="num">03 / 驗證</span><h3>實戰測試</h3><p>固定角色、場景及測試回合，只變更一項條件，比較調整前後的結果。</p></article></div></section>
 <section id="sources"><h2>06｜官方技術文件</h2><div class="card"><ul class="sources"><li><a href="https://www.elecbyte.com/mugendocs/mugen.html" target="_blank" rel="noopener noreferrer">M.U.G.E.N 引擎入門文件</a></li><li><a href="https://www.elecbyte.com/mugendocs/tutorial1.html" target="_blank" rel="noopener noreferrer">角色製作教學</a></li><li><a href="https://www.elecbyte.com/mugendocs/cns.html" target="_blank" rel="noopener noreferrer">CNS 狀態格式</a></li><li><a href="https://www.elecbyte.com/mugendocs-11b1/trigger.html" target="_blank" rel="noopener noreferrer">Trigger Reference（含 AILevel）</a></li><li><a href="https://www.elecbyte.com/mugendocs/bg-tut.html" target="_blank" rel="noopener noreferrer">場景製作教學</a></li></ul><p>本文以官方 1.0／1.1 文件為基礎整理，舊版及不同角色包可能有差異。</p></div></section>
-<p><a class="btn" href="index.html">← 返回心流遊戲室</a></p></main><footer class="wrap">心流 · MUGEN 引擎研究與入門介紹｜非 Elecbyte 官方網站</footer></body></html>
+<p><a class="btn" href="index.html">← 返回心流遊戲室</a></p></main><footer class="wrap">心流 · MUGEN 引擎研究與入門介紹｜非 Elecbyte 官方網站</footer><script src="music/player.js"></script></body></html>
