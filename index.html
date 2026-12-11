@@ -108,6 +108,8 @@ body::after {
 @media(max-width:500px){.music-player{gap:.7rem;padding:.9rem}.music-info{flex-basis:100%}.music-volume{flex:1}.music-volume input{width:70px}}
 .card.go{--accent:#e7c689}.go-board{width:94px;aspect-ratio:1;display:block;position:relative;border:8px solid #c69a5e;border-radius:4px;background:repeating-linear-gradient(90deg,#6b482e 0 1px,transparent 1px 13px),repeating-linear-gradient(0deg,#6b482e 0 1px,transparent 1px 13px),#dfb477;box-shadow:0 0 24px #dcb77155}.go-board i{position:absolute;width:13px;height:13px;border-radius:50%;background:#161b22;box-shadow:1px 2px 3px #0005}.go-board i:nth-child(1){top:7px;left:7px}.go-board i:nth-child(2){top:20px;left:20px;background:#fff3dd}.go-board i:nth-child(3){top:33px;left:20px}.go-board i:nth-child(4){top:33px;left:33px;background:#fff3dd}
 .card.table-tennis{--accent:#82e2dc}.tt-table{width:80px;height:116px;display:block;position:relative;border:2px solid #dbe9e5;border-radius:4px;background:linear-gradient(90deg,transparent 49%,#e1ece7 49% 51%,transparent 51%),linear-gradient(#16616b,#083b49);box-shadow:0 0 26px #37c6c55c}.tt-table:before{content:"";position:absolute;top:50%;left:-5px;right:-5px;height:4px;background:#c2d7d5}.tt-table i{position:absolute;left:13px;bottom:13px;width:31px;height:11px;border-radius:50%;background:#171d25;border:1px solid #dcba88}.tt-table i:nth-child(2){left:34px;top:13px;background:#c44853}.tt-table b{position:absolute;top:35px;left:43px;width:7px;height:7px;border-radius:50%;background:#fff3d7;box-shadow:-6px 12px 5px #ffd77a88,-12px 24px 5px #ffd77a55}
+
+.card.front-gate{--accent:#75d4f7}.gate-art{width:126px;height:79px;position:relative;border:3px solid #bac8d2;border-radius:5px;background:repeating-linear-gradient(90deg,#9a483b 0 13px,#75352d 14px 17px);box-shadow:0 0 24px #67d4ff55}.gate-art:before{content:"";position:absolute;left:49%;height:100%;width:3px;background:#c8d3db}.gate-art:after{content:"✓";position:absolute;right:9px;bottom:8px;padding:1px 8px;border-radius:4px;background:#f6d169;color:#182332;font-weight:900;font-size:19px}
 </style>
 </head>
 <body>
@@ -133,6 +135,11 @@ body::after {
 </section>
 <script src="music/player.js"></script>
 <section class="games" aria-label="遊戲列表">
+  <article class="card front-gate">
+    <div class="art" aria-hidden="true"><span class="gate-art"></span></div>
+    <div class="details"><h2>心流：貨櫃放行</h2><p>核對櫃號與封條，正確放行或攔截異常貨櫃，挑戰反應速度與零誤放紀錄。</p><a class="play" href="games/HeartFlow_FrontGate.html">開始放行 →</a></div>
+  </article>
+
   <article class="card">
     <div class="art" aria-hidden="true"><span class="ball"></span></div>
     <div class="details"><h2>皮卡丘排球</h2><p>單人對電腦，抓準跳躍時機，把球扣進對方場地。</p><a class="play" href="games/pikachu_volleyball_mobile.html">打排球 →</a></div>
