@@ -7,7 +7,7 @@ const readCatalog=url=>fetch(url,{cache:"no-cache"}).then(r=>{if(!r.ok)throw Err
 readCatalog("https://raw.githubusercontent.com/maxyugt9900-creator/maxyugt9900-creator.github.io/main/videos/catalog.json").catch(()=>readCatalog("videos/catalog.json")).then(raw=>{
 const all=raw.filter(v=>/^[\w-]{11}$/.test(v.id)&&typeof v.title==="string").map(v=>({...v,category:category(v.title)}));
 if($("video-latest")){for(const v of all.slice(0,3))$("video-latest").append(card(v));return}
-let filter="全部",queue=[],current=-1,player=null,ready=false,token=0,bgmResume=false,selected=null;
+let filter=cats.includes(new URLSearchParams(location.search).get("category"))?new URLSearchParams(location.search).get("category"):"全部",queue=[],current=-1,player=null,ready=false,token=0,bgmResume=false,selected=null;
 const pickIds=["IUOSBeGCJAM","L9gPlIYftB8","sV_h9-bSebc","Cjkzdv1tiPY","M7rEsef_tQA","k-2v3a-FJD4"];
 const music=()=>document.querySelector(".music-player")||document.querySelector("[data-bgm-mount] div")?.shadowRoot?.querySelector(".music-player");
 function pauseBgm(){const p=music();const a=p?.querySelector("audio");if(a&&!a.paused){bgmResume=true;p.querySelector("#music-play").click()}}
