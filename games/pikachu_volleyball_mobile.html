@@ -8,21 +8,21 @@
 <div class="stage"><canvas id="game" width="960" height="600" aria-label="二維俯視排球球場，藍橙各三位球員"></canvas></div>
 <div class="bar"><span id="status" role="status">按開始進入比賽</span><label>勝分 <select id="win"><option>5</option><option selected>7</option><option>11</option></select></label><button class="primary" id="restart">開始／重新開始</button><button id="pause">暫停</button></div>
 <div class="cards" id="players"><button data-player="0" aria-pressed="true">1 號・兔兔<small>前鋒・近網進攻</small></button><button data-player="1" aria-pressed="false">2 號・貓咪<small>中場・中路支援</small></button><button data-player="2" aria-pressed="false">3 號・小熊<small>後衛・底線接球</small></button></div>
-<div class="controls" aria-label="觸控操作"><div class="dpad"><button data-move="up" aria-label="向上">▲</button><button data-move="left" aria-label="向左">◀</button><button data-move="down" aria-label="向下">▼</button><button data-move="right" aria-label="向右">▶</button></div><div class="actions"><button data-action="jump">跳躍</button><button data-action="hit" class="primary">擊球／發球</button><button data-action="switch">切換隊友</button></div></div>
-<div class="panel"><b>操作：</b> WASD／方向鍵沿球場 X、Y 軸移動；1、2、3 或 Tab 切換球員（球場聚焦時切換，Shift+Tab 離開）；空白鍵跳躍；J 擊球／發球；P 暫停。手機可直接點球員卡片或球場上的藍隊球員。<br><b>規則：</b> 兩隊各三人。未操作隊友會隨機跑位並嘗試接球；球落地即判分、出界由最後擊球隊失分。每隊最多三次觸球。金色落點圈提示球將落在哪裡；接近球影時擊球，跳躍可接高球。<br><b>提示：</b> 採街機式簡化規則，與正式排球規則不同。</div>
+<div class="controls" aria-label="觸控操作"><div class="dpad"><button data-move="up" aria-label="向上">▲</button><button data-move="left" aria-label="向左">◀</button><button data-move="down" aria-label="向下">▼</button><button data-move="right" aria-label="向右">▶</button></div><div class="actions"><button data-action="jump">跳躍</button><button data-action="serve" class="primary">提前發球</button><button data-action="switch">切換隊友</button></div></div>
+<div class="panel"><b>操作：</b> WASD／方向鍵沿球場 X、Y 軸移動；1、2、3 或 Tab 切換球員（球場聚焦時切換，Shift+Tab 離開）；空白鍵跳躍；J 提前發球（也會自動發球）；P 暫停。手機可直接點球員卡片或球場上的藍隊球員。<br><b>規則：</b> 兩隊各三人。未操作隊友會隨機跑位並嘗試接球；球落地即判分、出界由最後擊球隊失分。每隊最多三次觸球。金色落點圈提示球將落在哪裡；移動至球的附近且高度符合時會自動擊球，不必按鍵；跳躍可接高球。<br><b>提示：</b> 採街機式簡化規則，與正式排球規則不同。</div>
 </main><script>
 'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');canvas.tabIndex=0;
 const el=id=>document.getElementById(id),W=960,H=600,NET=480,COURT={l:70,r:890,t:100,b:510},G=560;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), rnd=(a,b)=>a+Math.random()*(b-a), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const home=[[405,235],[300,390],[160,270]], roles=['前鋒','中場','後衛'], blue=['#42c8f5','#4ce8bc','#818cff'],orange=['#ffac52','#ff6f70','#f5d15e'];
-let teams=[],selected=0,score=[0,0],target=7,phase='idle',serveSide=0,serveWait=0,paused=false,last=0,acc=0,held=new Set(),hitRequest=0,lastTouch=null,touches=0;
+let teams=[],selected=0,score=[0,0],target=7,phase='idle',serveSide=0,serveWait=0,paused=false,last=0,acc=0,held=new Set(),lastTouch=null,touches=0;
 const ball={x:240,y:300,z:70,vx:0,vy:0,vz:0,cool:0};
 function makeTeam(side){return home.map(([x,y],i)=>({side,i,x:side?W-x:x,y,z:0,vz:0,tx:0,ty:0,think:0,flash:0,cool:0}));}
 function status(s){el('status').textContent=s}
 function updateScore(){el('score').textContent='藍隊 '+score[0]+' — '+score[1]+' 橙隊'}
 function select(i){selected=(i+3)%3;document.querySelectorAll('[data-player]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.player===selected)));}
-function resetRally(){teams=[makeTeam(0),makeTeam(1)];const p=teams[serveSide][2];Object.assign(ball,{x:p.x,y:p.y,z:72,vx:0,vy:0,vz:0,cool:0});lastTouch=null;touches=0;hitRequest=0;phase='serve';serveWait=serveSide?1.5:5;status(serveSide?'橙隊準備發球':'藍隊發球：按 J 或擊球（5 秒後自動發球）')}
+function resetRally(){teams=[makeTeam(0),makeTeam(1)];const p=teams[serveSide][2];Object.assign(ball,{x:p.x,y:p.y,z:72,vx:0,vy:0,vz:0,cool:0});lastTouch=null;touches=0;phase='serve';serveWait=serveSide?1.5:5;status(serveSide?'橙隊準備發球':'藍隊準備發球（5 秒後自動發球，J 可提前）')}
 function newGame(){score=[0,0];target=+el('win').value;serveSide=0;paused=false;el('pause').textContent='暫停';held.clear();select(0);updateScore();resetRally();}
 function award(side,reason){score[side]++;updateScore();serveSide=side;if(score[side]>=target){phase='over';status((side?'橙隊':'藍隊')+' 獲勝！'+reason);return;}resetRally();status((side?'橙隊':'藍隊')+' 得分！'+reason+' · '+(side?'橙':'藍')+'隊發球');}
 function jump(p){if(p.z<=0){p.vz=245;p.z=.01}}
@@ -34,24 +34,24 @@ function aiMove(p,dt,land,nearest){p.think-=dt;if(p.think<=0){p.think=rnd(.45,1.
 const own=land.x>NET?1:0;let x=p.tx,y=p.ty;if(phase==='rally'&&own===p.side){if(nearest===p){x=clamp(land.x,p.side?NET+25:COURT.l+18,p.side?COURT.r-18:NET-25);y=clamp(land.y,COURT.t+18,COURT.b-18);}else{x=(x+land.x*.2)/1.2;y=(y+land.y*.2)/1.2;}}
 let dx=x-p.x,dy=y-p.y,n=Math.hypot(dx,dy);if(n>6)move(p,dx/n,dy/n,p.side?158:137,dt);
 if(phase==='rally'&&dist(p,ball)<55&&ball.z>70&&ball.z<150&&ball.vz<30&&p.z===0)jump(p);}
-function contact(p,manual){if(phase!=='rally'||ball.cool>0||p.cool>0||dist(p,ball)>(manual?55:38)||ball.z>p.z+83||ball.z<p.z-15)return false;if(!manual&&ball.vz>10)return false;
-if(!manual&&Math.random()<.15){p.cool=.65;return false;}
+function contact(p,controlled){if(phase!=='rally'||ball.cool>0||p.cool>0||dist(p,ball)>(controlled?55:38)||ball.z>p.z+83||ball.z<p.z-15)return false;if(ball.vz>10&&(!controlled||lastTouch===p.side))return false;
+if(!controlled&&Math.random()<.15){p.cool=.65;return false;}
 if(lastTouch===p.side&&touches>=3){award(1-p.side,'四次觸球');return true;}
 const oldCount=lastTouch===p.side?touches:0;
-const set=!manual&&oldCount===0&&ball.x>COURT.l+110&&ball.x<COURT.r-110&&Math.random()<.30;
+const set=!controlled&&oldCount===0&&ball.x>COURT.l+110&&ball.x<COURT.r-110&&Math.random()<.30;
 if(set){const mate=teams[p.side].filter(q=>q!==p).sort((a,b)=>Math.abs(a.x-NET)-Math.abs(b.x-NET))[0];send(p.side,mate.x,mate.y,.82,p);touches=oldCount+1;}
-else{const x=p.side?rnd(100,420):rnd(540,860),y=clamp(ball.y+rnd(-155,155),COURT.t+22,COURT.b-22);send(p.side,x,y,manual?1.25:1.43,p);touches=oldCount+1;}
+else{const x=p.side?rnd(100,420):rnd(540,860),y=clamp(ball.y+rnd(-155,155),COURT.t+22,COURT.b-22);send(p.side,x,y,controlled?1.25:1.43,p);touches=oldCount+1;}
 return true;}
 function update(dt){if(paused||phase==='idle'||phase==='over')return;let land=landing();const chosen=teams[0][selected];let dx=+held.has('right')-+held.has('left'),dy=+held.has('down')-+held.has('up');move(chosen,dx,dy,240,dt);
 for(const team of teams){const nearest=team.filter(p=>p!==chosen).sort((a,b)=>dist(a,land)-dist(b,land))[0];for(const p of team){if(p!==chosen)aiMove(p,dt,land,nearest);if(p.z>0){p.vz-=G*dt;p.z+=p.vz*dt;if(p.z<=0){p.z=0;p.vz=0;}}p.flash=Math.max(0,p.flash-dt);p.cool=Math.max(0,p.cool-dt);}}
 if(phase==='serve'){const p=teams[serveSide][2];ball.x=p.x;ball.y=p.y;serveWait-=dt;if(serveWait<=0)serve();return;}
-ball.cool=Math.max(0,ball.cool-dt);hitRequest=Math.max(0,hitRequest-dt);if(hitRequest>0&&contact(chosen,true))hitRequest=0;
+ball.cool=Math.max(0,ball.cool-dt);contact(chosen,true);
 if(phase!=='rally')return;
 for(const team of teams)for(const p of team){if(p!==chosen&&contact(p,false)){if(phase!=='rally')return;break;}}
 const prev=ball.x;ball.vz-=G*dt;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.z+=ball.vz*dt;
 if((prev-NET)*(ball.x-NET)<=0&&prev!==ball.x&&ball.z<78){award(lastTouch===null?1-serveSide:1-lastTouch,'觸網');return;}
 if(ball.z<=0){const out=ball.x<COURT.l||ball.x>COURT.r||ball.y<COURT.t||ball.y>COURT.b;award(out?(lastTouch===null?1-serveSide:1-lastTouch):(ball.x<NET?1:0),out?'出界':'球落地');}}
-function action(name){if(name==='switch'){select(selected+1);return;}if(name==='pause'){if(phase==='idle'||phase==='over')return;paused=!paused;held.clear();el('pause').textContent=paused?'繼續':'暫停';return;}if(paused||phase==='idle'||phase==='over')return;if(name==='jump')jump(teams[0][selected]);if(name==='hit'){if(phase==='serve'&&serveSide===0)serve();else hitRequest=.22;}}
+function action(name){if(name==='switch'){select(selected+1);return;}if(name==='pause'){if(phase==='idle'||phase==='over')return;paused=!paused;held.clear();el('pause').textContent=paused?'繼續':'暫停';return;}if(paused||phase==='idle'||phase==='over')return;if(name==='jump')jump(teams[0][selected]);if(name==='serve'&&phase==='serve'&&serveSide===0)serve();}
 function circle(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
 function petHead(kind){
  const palette=['#f4f0e4','#ffc98e','#b8a79d','#ffc66b','#b3c8de','#f7e4bd'];
@@ -86,7 +86,7 @@ for(const p of teams.flat().sort((a,b)=>a.y-b.y))drawPlayer(p);
 if(phase!=='idle'){ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(ball.x,ball.y,14,8,0,0,7);ctx.fill();let by=ball.y-ball.z*.58;circle(ball.x,by,12,'#fff');ctx.strokeStyle='#206cb3';ctx.lineWidth=3;ctx.beginPath();ctx.arc(ball.x,by,8,-1,1.8);ctx.stroke();ctx.strokeStyle='#ef9b26';ctx.beginPath();ctx.arc(ball.x,by,8,2,5);ctx.stroke();ctx.fillStyle='#15253a';ctx.font='bold 11px system-ui';ctx.fillText('高度 '+Math.max(0,Math.round(ball.z)),ball.x,by-17);}
 if(phase==='idle'||phase==='over'||paused){ctx.fillStyle='#102034bb';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.font='bold 37px system-ui';ctx.fillText(paused?'比賽暫停':phase==='over'?(score[0]>score[1]?'藍隊勝利！':'橙隊勝利！'):'動物排球',W/2,280);ctx.font='20px system-ui';ctx.fillText(paused?'按繼續返回球場':'按開始／重新開始',W/2,320);}}
 const keyMap={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
-document.addEventListener('keydown',e=>{if(e.target.closest('select,input,textarea')||e.altKey||e.ctrlKey||e.metaKey)return;const k=keyMap[e.code];if(k){e.preventDefault();held.add(k);return;}if(e.repeat)return;if(e.code==='Tab'&&!e.shiftKey&&e.target===canvas){e.preventDefault();action('switch');}else if(/^Digit[123]$/.test(e.code))select(+e.code.slice(-1)-1);else if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();action('jump');}else if(e.code==='KeyJ')action('hit');else if(e.code==='KeyP')action('pause');});
+document.addEventListener('keydown',e=>{if(e.target.closest('select,input,textarea')||e.altKey||e.ctrlKey||e.metaKey)return;const k=keyMap[e.code];if(k){e.preventDefault();held.add(k);return;}if(e.repeat)return;if(e.code==='Tab'&&!e.shiftKey&&e.target===canvas){e.preventDefault();action('switch');}else if(/^Digit[123]$/.test(e.code))select(+e.code.slice(-1)-1);else if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();action('jump');}else if(e.code==='KeyJ')action('serve');else if(e.code==='KeyP')action('pause');});
 document.addEventListener('keyup',e=>held.delete(keyMap[e.code]));window.addEventListener('blur',()=>held.clear());document.addEventListener('visibilitychange',()=>{if(document.hidden)held.clear();});
 document.querySelectorAll('[data-move]').forEach(b=>{const k=b.dataset.move;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);held.add(k);b.classList.add('active');});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{held.delete(k);b.classList.remove('active');});});
 document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.action)));document.querySelectorAll('[data-player]').forEach(b=>b.addEventListener('click',()=>select(+b.dataset.player)));
