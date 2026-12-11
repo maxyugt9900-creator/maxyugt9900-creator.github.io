@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a141c">
-<title>Labyrinth 3D｜迷宮</title>
+<title>心流迷宮 V2.0｜未知領域</title>
 <style>
 :root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0a141c;color:#e8f4f7;--line:#304653;--accent:#86f0cf;--muted:#abc3cc}
 *{box-sizing:border-box}body{margin:0}main{max-width:1220px;margin:auto;padding:clamp(12px,3vw,34px)}header{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:18px}h1{font-size:clamp(32px,6vw,66px);letter-spacing:-.065em;margin:0;line-height:1}h1 span{font-size:.54em;color:var(--accent);letter-spacing:0}p{color:var(--muted);margin:7px 0;line-height:1.5}
@@ -13,20 +13,20 @@ button,select{font:inherit;border:1px solid var(--line);color:inherit;background
 .board{position:relative;background:#08131c;border-radius:7px;overflow:hidden;border:1px solid #304653}canvas{display:block;width:100%;height:auto}#scene{touch-action:none}.hud{position:absolute;inset:12px auto auto 12px;background:#0a141ce8;border:1px solid #5e8390;border-radius:5px;padding:4px 10px;font-size:.85rem;pointer-events:none}.hud b{color:var(--accent)}.arrival{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#0a141c9e;color:#ffd474;font-size:clamp(23px,5vw,50px);font-weight:800}.arrival[hidden]{display:none}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px}.stats dt{color:var(--muted);font-size:.82rem}.stats dd{font:700 1.25rem monospace;margin:3px 0 0}h2{font-size:1rem;margin:14px 0 7px}summary{cursor:pointer;color:var(--accent);padding:10px 0}#report{line-height:1.6;font-size:.88rem;overflow-wrap:anywhere}#status{color:var(--accent);font-size:.92rem;font-weight:700}.pad{display:grid;grid-template-columns:repeat(3,minmax(0,100px));gap:6px;justify-content:center;margin:10px auto 0}.pad button{font-size:.92rem;min-height:42px;padding:4px}.pad button:last-child{grid-column:2;grid-row:2}.controls{text-align:center;font-size:.84rem}.mapFrame{margin-top:12px;border:1px solid var(--line);border-radius:7px;overflow:hidden}.mapFrame canvas{max-height:62vh;object-fit:contain;background:#15262b}
 @media(max-width:760px){.layout{grid-template-columns:1fr}header{margin-bottom:12px}.panel{padding:9px}}
-</style>
+[hidden]{display:none!important} #glscene{touch-action:none;aspect-ratio:16/9}.board{border-color:var(--accent)} progress{width:100%;accent-color:var(--accent)}.pad button{touch-action:none;user-select:none}.hud{z-index:2}.arrival{z-index:3}</style>
 </head>
 <body><main>
-<header><div><h1>Labyrinth <span>3D</span></h1><p>穿過迴廊，找到金色出口。</p></div><div class="row"><label for="difficulty">難度</label><select id="difficulty"><option value="E">簡單</option><option value="M" selected>中等</option><option value="H">困難</option><option value="X">極限</option></select><button id="new" class="primary">生成新迷宮</button></div></header>
+<header><div><h1>心流迷宮 <span>V2.0</span></h1><p>未知領域｜五大世界 · 第一人稱探索</p></div><div class="row"><label for="world">世界</label><select id="world"><option value="0">科技要塞</option><option value="1">中古世紀城堡</option><option value="2">古代神殿</option><option value="3">黑暗研究所</option><option value="4">次元迷宮</option></select><label for="difficulty">難度</label><select id="difficulty"><option value="E">簡單</option><option value="M" selected>中等</option><option value="H">困難</option><option value="X">極限</option></select><button id="new" class="primary">生成新迷宮</button></div></header>
 <div class="layout"><section class="panel" aria-label="迷宮遊戲">
-<div class="bar"><span id="status" role="status">生成中…</span><div class="row"><button id="mapToggle" aria-controls="mapFrame" aria-expanded="false">俯視地圖</button><button id="hint">提示</button><button id="reset">重走本局</button></div></div>
-<div class="board"><canvas id="scene" width="768" height="416" aria-label="第一人稱迷宮"></canvas><div class="hud">朝向 <b id="bearing"></b></div><div class="arrival" id="arrival" hidden>抵達出口</div></div>
+<div class="bar"><span id="status" role="status">生成中…</span><div class="row"><button id="mapToggle" aria-controls="mapFrame" aria-expanded="false">探索地圖</button><button id="mapMode" aria-label="切換完整地圖">顯示全圖</button><button id="hint">提示</button><button id="reset">重走本局</button></div></div>
+<div class="board"><canvas id="glscene" width="960" height="540" aria-label="WebGL 第一人稱迷宮"></canvas><canvas hidden id="scene" width="768" height="416" aria-label="第一人稱迷宮"></canvas><div class="hud">朝向 <b id="bearing"></b> · <span id="worldName"></span></div><div class="arrival" id="arrival" hidden>抵達出口</div></div>
 <div class="pad" aria-label="移動按鈕"><button data-action="left">↶ 左轉</button><button data-action="forward">↑ 前進</button><button data-action="right">↷ 右轉</button><button data-action="back">↓ 後退</button></div>
-<p class="controls">W / S 前進、後退 · A / D 左右轉 · Q / E 側移<br>手機可按操作鍵，或在畫面上滑動。</p>
+<p class="controls">W / S 前後移動 · A / D 左右轉 · Q / E 側移<br>按住方向鍵或觸控按鈕連續移動；拖曳畫面自由轉向。</p>
 <div id="mapFrame" class="mapFrame" hidden><canvas id="maze" aria-label="俯視迷宮地圖"></canvas></div>
 </section><aside class="panel">
-<dl class="stats"><div><dt>步數</dt><dd id="moves">0</dd></div><div><dt>時間</dt><dd id="clock">0:00</dd></div><div><dt>最短路徑</dt><dd id="shortest">—</dd></div><div><dt>提示次數</dt><dd id="hints">0</dd></div></dl>
+<dl class="stats"><div><dt>步數</dt><dd id="moves">0</dd></div><div><dt>時間</dt><dd id="clock">0:00</dd></div><div><dt>最短路徑（格）</dt><dd id="shortest">—</dd></div><div><dt>提示次數</dt><dd id="hints">0</dd></div></dl>
 <details><summary>生成報告</summary><div id="report"></div></details>
-<h2>本局體感</h2><div class="row" id="ratings"><button data-rating="GREAT" disabled>好玩</button><button data-rating="OK" disabled>普通</button><button data-rating="BAD" disabled>不順</button></div>
+<h2>探索進度</h2><progress id="explore" value="0" max="100"></progress><p id="exploreText"></p><p id="renderer"></p><h2>本局體感</h2><div class="row" id="ratings"><button data-rating="GREAT" disabled>好玩</button><button data-rating="OK" disabled>普通</button><button data-rating="BAD" disabled>不順</button></div>
 <p id="ratingStatus" aria-live="polite">抵達出口後可評分。</p><button id="export">匯出評分 JSON</button>
 </aside></div></main>
 <script>
@@ -295,8 +295,8 @@ function renderScene() {
   view.fillStyle=panel;
   view.fillRect(0,0,width,height);
 
-  const [fx,fy]=DIRS[heading], rightX=-fy, rightY=fx;
-  const px=position%maze.w+.5, py=Math.floor(position/maze.w)+.5;
+  const fx=Math.cos(yaw),fy=Math.sin(yaw), rightX=-fy,rightY=fx;
+  const px=camX, py=camY;
   const lens=width/1.6, scale=Math.min(lens,height*1.1);
   const depth=new Float32Array(width);
   const floorY=d=>horizon+scale*.48/d;
@@ -311,9 +311,9 @@ function renderScene() {
     const shade=Math.max(.17,1/(1+distance*.61))*(side?.86:1);
     const texture=joint<.022||joint>.978?.63:1+Math.sin(joint*49)*.025;
     const light=Math.round(49*shade*texture);
-    view.fillStyle='hsl(195 28% '+light+'%)';
+    view.fillStyle='hsl('+themes[world].hue+' 28% '+light+'%)';
     view.fillRect(column,top,1,bottom-top+1);
-    view.fillStyle='hsl(180 61% '+Math.round(44*shade)+'%)';
+    view.fillStyle='hsl('+themes[world].hue+' 61% '+Math.round(44*shade)+'%)';
     view.fillRect(column,top+(bottom-top)*.12,1,Math.max(1,2/distance));
     view.fillStyle='hsl(199 35% '+Math.round(24*shade)+'%)';
     view.fillRect(column,bottom-3/distance,1,3/distance);
@@ -365,27 +365,86 @@ function renderScene() {
   el('arrival').hidden=finished===null;
 }
 
-function paint() {
-  renderScene();
-  if(!el('mapFrame').hidden)paintMap();
+// WebGL mesh engine, with original raycaster as a compatibility fallback.
+const themes=[
+ {name:'科技要塞',hue:190,wall:[.18,.39,.48],floor:[.09,.18,.23],ceil:[.08,.16,.22],fog:[.025,.07,.11],accent:[.19,.94,1],range:8},
+ {name:'中古世紀城堡',hue:32,wall:[.48,.37,.27],floor:[.27,.22,.17],ceil:[.19,.14,.10],fog:[.10,.065,.035],accent:[1,.61,.22],range:7},
+ {name:'古代神殿',hue:48,wall:[.63,.49,.29],floor:[.33,.28,.16],ceil:[.39,.28,.14],fog:[.14,.105,.055],accent:[1,.85,.42],range:9},
+ {name:'黑暗研究所',hue:138,wall:[.24,.35,.31],floor:[.11,.16,.15],ceil:[.09,.14,.13],fog:[.012,.026,.024],accent:[.3,1,.58],range:3.6},
+ {name:'次元迷宮',hue:275,wall:[.37,.23,.63],floor:[.19,.12,.31],ceil:[.20,.11,.34],fog:[.075,.025,.14],accent:[.95,.45,1],range:10}
+];
+let world=0,camX=.5,camY=.5,yaw=0,pitch=0,fullMap=false;
+const held=new Set(), glCanvas=el('glscene');
+let gl=null,program=null,mesh=null,vertexCount=0, loc={};
+try{
+ gl=glCanvas.getContext('webgl',{antialias:true,alpha:false});
+ if(!gl)throw Error('WebGL unavailable');
+ function shader(type,source){const sh=gl.createShader(type);gl.shaderSource(sh,source);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh;}
+ program=gl.createProgram();
+ gl.attachShader(program,shader(gl.VERTEX_SHADER,`
+ attribute vec3 aPos;attribute vec3 aNormal;attribute float aKind;
+ uniform vec3 uEye;uniform vec2 uDir;uniform float uPitch,uAspect;
+ varying vec3 vPos,vNorm;varying float vKind,vDepth;
+ void main(){vec3 d=aPos-uEye;float z=dot(d.xz,uDir);float x=dot(d.xz,vec2(-uDir.y,uDir.x));float y=d.y;float p=cos(uPitch),q=sin(uPitch);float yy=y*p-z*q;float zz=z*p+y*q;gl_Position=vec4(x*1.48/uAspect,yy*1.48,zz*1.001-.10005,zz);vPos=aPos;vNorm=aNormal;vKind=aKind;vDepth=zz;}`));
+ gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`
+ precision mediump float;varying vec3 vPos,vNorm;varying float vKind,vDepth;
+ uniform vec3 uWall,uFloor,uCeil,uFog,uAccent,uEye;uniform float uWorld,uRange;
+ void main(){vec3 color=uWall;float u=abs(vNorm.x)>.5?vPos.z:vPos.x;float y=vPos.y;float light=.58+.42*abs(vNorm.z);float seam=1.;float grain=fract(sin(dot(floor(vPos*38.),vec3(12.9898,78.233,39.35)))*43758.5453);
+ if(vKind<.5){if(uWorld==1.||uWorld==2.){float row=floor(y*3.);vec2 brick=fract(vec2(u*2.+mod(row,2.)*.5,y*3.));seam=(brick.x<.045||brick.y<.055)?.42:1.;color*=seam*(.85+.22*grain);}
+ else {float panel=fract(u*2.);color*=panel<.035?.38:1.;if(abs(y-1.22)<.027||((uWorld==4.)&&abs(y-.35)<.025))color=uAccent*1.3;else color*=.85+.18*grain;}}
+ else if(vKind<1.5){color=uFloor;vec2 tile=fract(vPos.xz);color*=min(tile.x,tile.y)<.025?.46:1.;}
+ else if(vKind<2.5){color=uCeil;if(fract(vPos.x)<.06&&fract(vPos.z)<.9)color=uAccent*.65;}
+ else{color=vKind<3.5?vec3(1.,.69,.15):vKind<4.5?vec3(.24,.55,1.):vec3(.30,1.,.66);light=1.5;}
+ float dist=length(vPos-uEye);float fog=1.-exp(-dist/uRange);float lamp=.30+.70/(1.+dist*.24);if(vKind>2.5)lamp=1.;gl_FragColor=vec4(mix(color*light*lamp,uFog,clamp(fog,0.,.95)),1.);}
+ `));
+ gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ gl.useProgram(program);mesh=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mesh);
+ for(const [name,n,offset] of [['aPos',3,0],['aNormal',3,12],['aKind',1,24]]){const a=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,28,offset);}
+ for(const name of ['uEye','uDir','uPitch','uAspect','uWall','uFloor','uCeil','uFog','uAccent','uWorld','uRange'])loc[name]=gl.getUniformLocation(program,name);
+ gl.enable(gl.DEPTH_TEST);
+}catch(e){console.warn(e);gl=null;glCanvas.hidden=true;stage.hidden=false;}
+glCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null;glCanvas.hidden=true;stage.hidden=false;el('renderer').textContent='相容模式 · 光線投射';paint();});
+function applyWorld(){world=Number(el('world').value);const t=themes[world];el('worldName').textContent=t.name;document.documentElement.style.setProperty('--accent','hsl('+t.hue+' 75% 72%)');el('renderer').textContent=gl?'WebGL 立體場景':'相容模式 · 光線投射';paint();}
+function buildMesh(){
+ if(!gl)return;let data=[];
+ function quad(a,b,c,d,n,k){for(const p of [a,b,c,a,c,d])data.push(...p,...n,k);}
+ function box(x,z,kind){const y=.08,X=x+.18,Z=z+.18,Y=.87;quad([x,y,z],[X,y,z],[X,Y,z],[x,Y,z],[0,0,-1],kind);quad([x,y,Z],[X,y,Z],[X,Y,Z],[x,Y,Z],[0,0,1],kind);quad([x,y,z],[x,y,Z],[x,Y,Z],[x,Y,z],[-1,0,0],kind);quad([X,y,z],[X,y,Z],[X,Y,Z],[X,Y,z],[1,0,0],kind);quad([x,Y,z],[X,Y,z],[X,Y,Z],[x,Y,Z],[0,1,0],kind);}
+ const H=1.65;
+ for(let id=0;id<maze.graph.length;id++){const x=id%maze.w,z=Math.floor(id/maze.w),b=maze.graph[id],X=x+1,Z=z+1;
+ quad([x,0,z],[X,0,z],[X,0,Z],[x,0,Z],[0,1,0],1);
+ quad([x,H,z],[X,H,z],[X,H,Z],[x,H,Z],[0,-1,0],2);
+ if(!(b&1))quad([x,0,z],[X,0,z],[X,H,z],[x,H,z],[0,0,1],0);
+ if(!(b&8))quad([x,0,z],[x,0,Z],[x,H,Z],[x,H,z],[1,0,0],0);
+ if(!(b&2)&&x===maze.w-1)quad([X,0,z],[X,0,Z],[X,H,Z],[X,H,z],[-1,0,0],0);
+ if(!(b&4)&&z===maze.h-1)quad([x,0,Z],[X,0,Z],[X,H,Z],[x,H,Z],[0,0,-1],0);
+ }
+ box(.41,.41,4);box(maze.w-.59,maze.h-.59,3);
+ if(shownHint!==null&&shownHint!==undefined){const x=shownHint%maze.w,z=Math.floor(shownHint/maze.w);quad([x+.15,.018,z+.15],[x+.85,.018,z+.15],[x+.85,.018,z+.85],[x+.15,.018,z+.85],[0,1,0],5);}
+ gl.bindBuffer(gl.ARRAY_BUFFER,mesh);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);vertexCount=data.length/7;
 }
-
-function control(action) {
-  if(!maze||finished!==null)return;
-  if(action==='left'||action==='right'){
-    heading=(heading+(action==='left'?3:1))%4;
-    paint();
-    return;
-  }
-  const offset={forward:0,back:2,strafeLeft:3,strafeRight:1}[action];
-  const direction=(heading+offset)%4;
-  if(!(maze.graph[position]&(1<<direction))){
-    el('status').textContent='這個方向有牆';
-    return;
-  }
-  el('status').textContent='前往金色出口';
-  move(direction);
+function drawGL(){const t=themes[world];gl.viewport(0,0,glCanvas.width,glCanvas.height);gl.clearColor(...t.fog,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);
+ gl.uniform3f(loc.uEye,camX,.82,camY);gl.uniform2f(loc.uDir,Math.cos(yaw),Math.sin(yaw));gl.uniform1f(loc.uPitch,pitch);gl.uniform1f(loc.uAspect,glCanvas.width/glCanvas.height);
+ for(const [key,value] of [['uWall',t.wall],['uFloor',t.floor],['uCeil',t.ceil],['uFog',t.fog],['uAccent',t.accent]])gl.uniform3fv(loc[key],value);
+ gl.uniform1f(loc.uWorld,world);gl.uniform1f(loc.uRange,t.range);gl.drawArrays(gl.TRIANGLES,0,vertexCount);
 }
+function paint(){if(!maze)return;heading=(Math.round(yaw/(Math.PI/2))+1)%4; heading=(heading+4)%4;
+ if(gl)drawGL();else renderScene();
+ el('bearing').textContent=bearings[heading];el('arrival').hidden=finished===null;
+ el('explore').value=100*trail.size/maze.graph.length;el('exploreText').textContent=trail.size+' / '+maze.graph.length+' 格（'+Math.round(100*trail.size/maze.graph.length)+'%）';
+ if(!el('mapFrame').hidden)paintMap();}
+function canStand(x,z){const r=.17;if(x<r||z<r||x>maze.w-r||z>maze.h-r)return false;
+ for(let j=Math.max(0,Math.floor(z-r));j<=Math.min(maze.h-1,Math.floor(z+r));j++)for(let i=Math.max(0,Math.floor(x-r));i<=Math.min(maze.w-1,Math.floor(x+r));i++){
+ const b=maze.graph[i+j*maze.w];const near=(ax,az,bx,bz)=>{let dx=bx-ax,dz=bz-az,t=clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(x-ax-t*dx,z-az-t*dz)<r;};
+ if(!(b&1)&&near(i,j,i+1,j)||!(b&2)&&near(i+1,j,i+1,j+1)||!(b&4)&&near(i,j+1,i+1,j+1)||!(b&8)&&near(i,j,i,j+1))return false;
+ }return true;}
+function translate(dx,dz){if(!maze||finished!==null)return;let moved=false;if(canStand(camX+dx,camY)){camX+=dx;moved=true;}if(canStand(camX,camY+dz)){camY+=dz;moved=true;}if(!moved)return;
+ if(Math.abs(dx)+Math.abs(dz)>0)started??=performance.now();
+ const next=Math.floor(camX)+Math.floor(camY)*maze.w;
+ if(next!==position){position=next;trail.add(position);el('moves').textContent=++moves;if(shownHint!==null){shownHint=null;buildMesh();}
+ if(position===maze.graph.length-1){finished=performance.now();held.clear();el('status').textContent='成功走出迷宮！';el('hint').disabled=true;updateRating();clock();}}
+}
+let last=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;if(maze&&finished===null&&held.size){const turn=(+held.has('right')- +held.has('left'));yaw=(yaw+turn*2.5*dt)%(Math.PI*2);let f=+held.has('forward')- +held.has('back'),s=+held.has('strafeRight')- +held.has('strafeLeft');const len=Math.hypot(f,s)||1;f/=len;s/=len;translate((Math.cos(yaw)*f-Math.sin(yaw)*s)*dt*2.1,(Math.sin(yaw)*f+Math.cos(yaw)*s)*dt*2.1);paint();}requestAnimationFrame(frame);}
 
 function paintMap() {
   const {w,h,graph}=maze, cell=14;
@@ -405,23 +464,26 @@ function paintMap() {
     ctx.fill();
   }
   marker(0,'#75a4f4',4);
-  marker(graph.length-1,'#f2c675',4.5);
+  if(fullMap||trail.has(graph.length-1))marker(graph.length-1,'#f2c675',4.5);
   if(shownHint!==null)marker(shownHint,'#fff0af',3);
   marker(position,'#78e5c2',4.5);
   ctx.beginPath();
   for(let id=0;id<graph.length;id++){
+    if(!fullMap&&!trail.has(id))continue;
     const x=id%w*cell,y=Math.floor(id/w)*cell, bits=graph[id];
     if(!(bits&1)){ctx.moveTo(x,y);ctx.lineTo(x+cell,y);}
     if(!(bits&8)){ctx.moveTo(x,y);ctx.lineTo(x,y+cell);}
+    if(!(bits&2)){ctx.moveTo(x+cell,y);ctx.lineTo(x+cell,y+cell);}
+    if(!(bits&4)){ctx.moveTo(x,y+cell);ctx.lineTo(x+cell,y+cell);}
   }
-  ctx.moveTo(canvas.width,0);
+  if(fullMap){ctx.moveTo(canvas.width,0);
   ctx.lineTo(canvas.width,canvas.height);
-  ctx.lineTo(0,canvas.height);
+  ctx.lineTo(0,canvas.height);}
   ctx.strokeStyle='#729398';
   ctx.lineWidth=1.55;
   ctx.stroke();
-  const [dx,dy]=DIRS[heading];
-  const x=(position%w+.5)*cell, y=(Math.floor(position/w)+.5)*cell;
+  const dx=Math.cos(yaw),dy=Math.sin(yaw);
+  const x=camX*cell, y=camY*cell;
   ctx.beginPath();
   ctx.moveTo(x,y);
   ctx.lineTo(x+dx*8,y+dy*8);
@@ -444,7 +506,7 @@ function updateRating() {
 }
 function reset() {
   if(!maze)return;
-  heading=1;position=0;moves=0;hints=0;started=null;finished=null;trail=new Set([0]);shownHint=null;
+  heading=1;camX=.5;camY=.5;yaw=0;pitch=0;held.clear();position=0;moves=0;hints=0;started=null;finished=null;trail=new Set([0]);shownHint=null;buildMesh();
   el('moves').textContent=0;
   el('hints').textContent=0;
   el('shortest').textContent=maze.solution;
@@ -464,35 +526,18 @@ function newGame() {
       ' 全圖連通，唯一路徑。三種走法：最短 '+maze.solution+'、左手 '+maze.left+'、右手 '+maze.right+
       ' 步。貼牆比 '+maze.wallRatio.toFixed(2)+'。'+(maze.verified?'通過分數與貼牆比門檻。':'本批使用通過結構驗證的備用圖。')+
       ' 空區策略：'+unique;
-    reset();
+    reset(); buildMesh(); paint();
   } catch(error) {
     el('status').textContent='生成失敗，請重試。';
     console.error(error);
   }
-}
-function move(dir) {
-  if(!maze||finished!==null||!(maze.graph[position]&(1<<dir)))return;
-  started??=performance.now();
-  const [dx,dy]=DIRS[dir];
-  position+=dx+dy*maze.w;
-  trail.add(position);
-  shownHint=null;
-  el('moves').textContent=++moves;
-  if(position===maze.graph.length-1){
-    finished=performance.now();
-    el('status').textContent='成功走出迷宮！';
-    el('hint').disabled=true;
-    updateRating();
-    clock();
-  }
-  paint();
 }
 el('new').addEventListener('click',newGame);
 el('difficulty').addEventListener('change',newGame);
 el('reset').addEventListener('click',reset);
 el('hint').addEventListener('click',()=>{
   if(!maze||finished!==null||shownHint!==null)return;
-  shownHint=maze.route.parent[position];
+  shownHint=maze.route.parent[position];buildMesh();
   el('hints').textContent=++hints;
   const nextDirection=DIRS.findIndex(([dx,dy])=>position+dx+dy*maze.w===shownHint);
   el('status').textContent='提示：下一格在'+bearings[nextDirection]+'方';
@@ -504,34 +549,26 @@ el('mapToggle').addEventListener('click',()=>{
   el('mapToggle').setAttribute('aria-expanded',String(!frame.hidden));
   if(!frame.hidden&&maze)paintMap();
 });
-for(const button of document.querySelectorAll('[data-action]')){
-  button.addEventListener('click',()=>control(button.dataset.action));
+el('world').addEventListener('change',applyWorld);
+el('mapMode').addEventListener('click',()=>{fullMap=!fullMap;el('mapMode').textContent=fullMap?'只顯示探索區':'顯示全圖';el('mapFrame').hidden=false;el('mapToggle').setAttribute('aria-expanded','true');paintMap();});
+const keys={arrowup:'forward',arrowright:'right',arrowdown:'back',arrowleft:'left',w:'forward',d:'right',s:'back',a:'left',q:'strafeLeft',e:'strafeRight'};
+document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest('select,input,textarea,[contenteditable]'))return;const action=keys[e.key.toLowerCase()];if(action){e.preventDefault();held.add(action);}});
+document.addEventListener('keyup',e=>{const action=keys[e.key.toLowerCase()];if(action)held.delete(action);});
+window.addEventListener('blur',()=>held.clear());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)held.clear();});
+for(const b of document.querySelectorAll('[data-action]')){
+ const action=b.dataset.action;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);held.add(action);});
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>held.delete(action));
+ b.addEventListener('click',e=>{if(e.detail===0){if(action==='left'||action==='right')yaw+=(action==='left'?-1:1)*Math.PI/2;else{const sign=action==='forward'?1:-1;translate(Math.cos(yaw)*sign*.16,Math.sin(yaw)*sign*.16);}paint();}});
 }
-const keys={
-  arrowup:'forward',arrowright:'right',arrowdown:'back',arrowleft:'left',
-  w:'forward',d:'right',s:'back',a:'left',q:'strafeLeft',e:'strafeRight'
-};
-document.addEventListener('keydown',event=>{
-  if(event.altKey||event.ctrlKey||event.metaKey||event.target.closest('select,input,textarea,[contenteditable]'))return;
-  const action=keys[event.key.toLowerCase()];
-  if(!action)return;
-  event.preventDefault();
-  control(action);
-});
-let swipe=null;
-stage.addEventListener('pointerdown',event=>{
-  if(!event.isPrimary)return;
-  swipe={id:event.pointerId,x:event.clientX,y:event.clientY};
-  stage.setPointerCapture(event.pointerId);
-});
-stage.addEventListener('pointercancel',event=>{if(swipe?.id===event.pointerId)swipe=null;});
-stage.addEventListener('pointerup',event=>{
-  if(swipe?.id!==event.pointerId)return;
-  const x=event.clientX-swipe.x,y=event.clientY-swipe.y;
-  swipe=null;
-  if(Math.max(Math.abs(x),Math.abs(y))<18)return;
-  control(Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'back':'forward'));
-});
+for(const surface of [stage,glCanvas]){
+ let drag=null;
+ surface.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};surface.setPointerCapture(e.pointerId);});
+ surface.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId||finished!==null)return;yaw=(yaw+(e.clientX-drag.x)*.007)%(Math.PI*2);if(gl)pitch=clamp(pitch-(e.clientY-drag.y)*.004,-.55,.55);drag.x=e.clientX;drag.y=e.clientY;paint();});
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])surface.addEventListener(event,()=>drag=null);
+}
+
 el('ratings').addEventListener('click',event=>{
   const rating=event.target.dataset.rating;
   if(!rating||finished===null)return;
@@ -554,5 +591,6 @@ el('export').addEventListener('click',()=>{
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 setInterval(clock,250);
-newGame();
+applyWorld(); newGame(); requestAnimationFrame(frame);
 </script><script src="../music/player.js"></script></body></html>
+
