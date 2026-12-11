@@ -1,21 +1,9 @@
 import json, pathlib, re, urllib.request, xml.etree.ElementTree as ET
-from html.parser import HTMLParser
-CHANNEL = "https://www.youtube.com/@%E5%BF%83%E6%B5%81-h1e"
 def get(url):
     req = urllib.request.Request(url, headers={"User-Agent": "HeartFlowVideoCatalog/1.0"})
     with urllib.request.urlopen(req, timeout=30) as response:
         return response.read()
-class Meta(HTMLParser):
-    channel = None
-    def handle_starttag(self, tag, attrs):
-        a = dict(attrs)
-        if tag == "meta" and a.get("itemprop") == "channelId":
-            self.channel = a.get("content")
-parser = Meta()
-parser.feed(get(CHANNEL).decode("utf-8"))
-channel = parser.channel
-if not channel or not re.fullmatch(r"UC[\w-]{22}", channel):
-    raise RuntimeError("Unable to resolve channel ID; preserving catalog")
+channel = "UC_fl04tMtDnOba5hRXAJi_g"
 ns = {"a":"http://www.w3.org/2005/Atom","yt":"http://www.youtube.com/xml/schemas/2015"}
 root = ET.fromstring(get("https://www.youtube.com/feeds/videos.xml?channel_id="+channel))
 fresh = []
