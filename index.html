@@ -110,6 +110,8 @@ body::after {
 .card.table-tennis{--accent:#82e2dc}.tt-table{width:80px;height:116px;display:block;position:relative;border:2px solid #dbe9e5;border-radius:4px;background:linear-gradient(90deg,transparent 49%,#e1ece7 49% 51%,transparent 51%),linear-gradient(#16616b,#083b49);box-shadow:0 0 26px #37c6c55c}.tt-table:before{content:"";position:absolute;top:50%;left:-5px;right:-5px;height:4px;background:#c2d7d5}.tt-table i{position:absolute;left:13px;bottom:13px;width:31px;height:11px;border-radius:50%;background:#171d25;border:1px solid #dcba88}.tt-table i:nth-child(2){left:34px;top:13px;background:#c44853}.tt-table b{position:absolute;top:35px;left:43px;width:7px;height:7px;border-radius:50%;background:#fff3d7;box-shadow:-6px 12px 5px #ffd77a88,-12px 24px 5px #ffd77a55}
 
 .card.front-gate{--accent:#75d4f7}.gate-art{width:126px;height:79px;position:relative;border:3px solid #bac8d2;border-radius:5px;background:repeating-linear-gradient(90deg,#9a483b 0 13px,#75352d 14px 17px);box-shadow:0 0 24px #67d4ff55}.gate-art:before{content:"";position:absolute;left:49%;height:100%;width:3px;background:#c8d3db}.gate-art:after{content:"✓";position:absolute;right:9px;bottom:8px;padding:1px 8px;border-radius:4px;background:#f6d169;color:#182332;font-weight:900;font-size:19px}
+
+#video-latest{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}.video{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border);border-radius:12px;background:#121a29}.video img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.video a{color:var(--ink);text-decoration:none}.video strong{display:block;padding:.7rem;overflow-wrap:anywhere}.video>a:last-child{color:var(--muted);font-size:.85rem;padding:0 .7rem .7rem;margin-top:auto}.video>a:hover{color:#ff9ba3}@media(max-width:600px){#video-latest{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -193,6 +195,9 @@ body::after {
 </article>
 </section>
 
+<section class="community" aria-labelledby="video-title" style="border-color:#85515c">
+<div class="board-heading"><h2 id="video-title">▶ 心流影音研究室</h2><a href="videos.html" style="color:#ff9ba3;font-weight:bold">全部影片・分類播放 →</a></div><p>遊戲王、MUGEN、洛克人、人中之龍、隊長小翼與象棋等遊戲紀錄。</p><h3>最新影片</h3><div id="video-latest"></div><p><a href="https://www.youtube.com/@%E5%BF%83%E6%B5%81-h1e" style="color:#ff9ba3">前往 YouTube 頻道 ↗</a></p></section>
+<script src="videos/gallery.js"></script>
 <a class="knight-link" href="mugen.html" style="border-color:#548f89;background:radial-gradient(ellipse at 85% 40%,#54c8c238,transparent 70%),linear-gradient(110deg,#19212a,#172b2c)">
   <span><span class="knight-mark" style="color:#71f2d1">M.U.G.E.N｜格鬥引擎研究</span><strong>MUGEN・心流格鬥研究室</strong><span class="knight-description">探索角色製作、場景架構、招式判定與 AILevel 難度控制，打造自己的格鬥世界。</span></span>
   <span class="knight-button" style="background:#71f2d1">進入研究室 →</span>
