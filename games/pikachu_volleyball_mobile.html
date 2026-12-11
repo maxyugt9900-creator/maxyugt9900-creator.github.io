@@ -6,11 +6,13 @@
 canvas{user-select:none;-webkit-touch-callout:none}
 @media(max-width:960px){main{padding:8px}.stage{margin:8px -8px;padding:0;border:0;border-radius:0}canvas{border-radius:0}}
 @media(max-width:760px) and (orientation:portrait){
-#game{width:min(100%,43vh);width:min(100%,43dvh);margin:auto}
+#game{width:min(100%,43vh);width:min(100%,43svh);margin:auto}
 header p{font-size:12px}header{gap:2px}nav{margin-bottom:2px!important}.stage{margin-block:4px}}
 #game{user-select:none;-webkit-user-select:none;touch-action:none}
+.stage{touch-action:none;overscroll-behavior:none}
+html.court-touch,html.court-touch body{overflow:hidden;overscroll-behavior:none}
 </style></head>
-<body><main><header><div><h1>動物排球</h1><p>滑動跑位 · 點選換人 · 自動擊球 · V2.1</p></div><div class="score" id="score">藍隊 0 — 0 橙隊</div></header><nav aria-label="遊戲室導覽" style="margin:0 0 10px"><a href="../index.html" style="display:inline-block;padding:8px 12px;border:1px solid #7593a6;border-radius:8px;color:#a6edf4;background:#203347;text-decoration:none;font:600 14px system-ui">← 返回心流遊戲室</a></nav>
+<body><main><header><div><h1>動物排球</h1><p>滑動跑位 · 點選換人 · 自動擊球 · V2.2</p></div><div class="score" id="score">藍隊 0 — 0 橙隊</div></header><nav aria-label="遊戲室導覽" style="margin:0 0 10px"><a href="../index.html" style="display:inline-block;padding:8px 12px;border:1px solid #7593a6;border-radius:8px;color:#a6edf4;background:#203347;text-decoration:none;font:600 14px system-ui">← 返回心流遊戲室</a></nav>
 <div class="stage"><canvas id="game" width="860" height="550" aria-label="二維俯視排球球場，藍橙各三位球員"></canvas></div>
 <div class="bar"><span id="status" role="status">按開始進入比賽</span><label>勝分 <select id="win"><option>5</option><option selected>7</option><option>11</option></select></label><button class="primary" id="restart">開始／重新開始</button><button id="pause">暫停</button></div>
 <div class="cards" id="players"><button data-player="0" aria-pressed="true">1 號・兔兔<small>前鋒・近網進攻</small></button><button data-player="1" aria-pressed="false">2 號・貓咪<small>中場・中路支援</small></button><button data-player="2" aria-pressed="false">3 號・小熊<small>後衛・底線接球</small></button></div>
@@ -88,6 +90,7 @@ if(p.flash>0){ctx.strokeStyle='#fff4a0';ctx.lineWidth=3;ctx.beginPath();ctx.arc(
 let vertical=false;
 function layoutCourt(){
  vertical=!!window.matchMedia?.('(max-width:760px) and (orientation:portrait)').matches;
+ if(canvas.width===(vertical?490:860)&&canvas.height===(vertical?940:550))return;
  canvas.width=vertical?490:860;canvas.height=vertical?940:550;
  drag=null;
 }
@@ -136,8 +139,31 @@ function end(id,x,y,cancel){
  const d=drag;drag=null;
  if(!cancel&&!d.moving&&d.tap!==undefined)select(d.tap);
 }
+// Keep the page still for touches that started on the court only.
+const courtTouches=new Set();
+function releaseCourt(){
+ courtTouches.clear();
+ document.documentElement.classList.remove('court-touch');
+}
+function stopPan(e){if(e.cancelable)e.preventDefault();}
+canvas.addEventListener('touchstart',e=>{
+ for(const t of Array.from(e.changedTouches))courtTouches.add(t.identifier);
+ document.documentElement.classList.add('court-touch');
+ stopPan(e);
+},{passive:false});
+document.addEventListener('touchmove',e=>{
+ if(courtTouches.size)stopPan(e);
+},{capture:true,passive:false});
+for(const type of ['touchend','touchcancel'])document.addEventListener(type,e=>{
+ for(const t of Array.from(e.changedTouches))courtTouches.delete(t.identifier);
+ if(!courtTouches.size)releaseCourt();
+},{capture:true,passive:true});
+window.addEventListener('blur',releaseCourt);
+window.addEventListener('pagehide',releaseCourt);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseCourt();});
 if(window.PointerEvent){
  canvas.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='touch')stopPan(e);
  if(drag||e.button!==0)return;
  begin(e.pointerId,e.clientX,e.clientY);
  try{canvas.setPointerCapture(e.pointerId)}catch{}
