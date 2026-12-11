@@ -106,6 +106,7 @@ body::after {
 .music-player :focus-visible{outline:2px solid #b5d0ff;outline-offset:3px}
 .music-status{flex-basis:100%;margin:0;font-size:.83rem;color:#b7c2d6}
 @media(max-width:500px){.music-player{gap:.7rem;padding:.9rem}.music-info{flex-basis:100%}.music-volume{flex:1}.music-volume input{width:70px}}
+.card.go{--accent:#e7c689}.go-board{width:94px;aspect-ratio:1;display:block;position:relative;border:8px solid #c69a5e;border-radius:4px;background:repeating-linear-gradient(90deg,#6b482e 0 1px,transparent 1px 13px),repeating-linear-gradient(0deg,#6b482e 0 1px,transparent 1px 13px),#dfb477;box-shadow:0 0 24px #dcb77155}.go-board i{position:absolute;width:13px;height:13px;border-radius:50%;background:#161b22;box-shadow:1px 2px 3px #0005}.go-board i:nth-child(1){top:7px;left:7px}.go-board i:nth-child(2){top:20px;left:20px;background:#fff3dd}.go-board i:nth-child(3){top:33px;left:20px}.go-board i:nth-child(4){top:33px;left:33px;background:#fff3dd}
 </style>
 </head>
 <body>
@@ -153,6 +154,10 @@ body::after {
         <a class="play" href="games/HeartFlow_Xiangqi.html">開始對弈 →</a>
     </div>
 </article>
+    <article class="card go">
+    <div class="art" aria-hidden="true"><span class="go-board"><i></i><i></i><i></i><i></i></span></div>
+    <div class="details"><h2>心流圍棋</h2><p>在黑白棋局中掌握全局布局，支援 9、13、19 路棋盤、人機與雙人對弈。</p><a class="play" href="games/HeartFlow_Go.html">開始圍棋 →</a></div>
+  </article>
   <article class="card maze">
     <div class="art" aria-hidden="true">
         <span class="score">⚔</span>
