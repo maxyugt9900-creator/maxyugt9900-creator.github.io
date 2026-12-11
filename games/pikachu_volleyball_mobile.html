@@ -7,7 +7,7 @@
 <body><main><header><div><h1>心流排球 3×3</h1><p>雙軸球場 · 三人協作 · 原創競技隊伍</p></div><div class="score" id="score">藍隊 0 — 0 橙隊</div></header>
 <div class="stage"><canvas id="game" width="960" height="600" aria-label="二維俯視排球球場，藍橙各三位球員"></canvas></div>
 <div class="bar"><span id="status" role="status">按開始進入比賽</span><label>勝分 <select id="win"><option>5</option><option selected>7</option><option>11</option></select></label><button class="primary" id="restart">開始／重新開始</button><button id="pause">暫停</button></div>
-<div class="cards" id="players"><button data-player="0" aria-pressed="true">1 號・前鋒<small>近網進攻</small></button><button data-player="1" aria-pressed="false">2 號・中場<small>中路支援</small></button><button data-player="2" aria-pressed="false">3 號・後衛<small>底線接球</small></button></div>
+<div class="cards" id="players"><button data-player="0" aria-pressed="true">1 號・兔兔<small>前鋒・近網進攻</small></button><button data-player="1" aria-pressed="false">2 號・貓咪<small>中場・中路支援</small></button><button data-player="2" aria-pressed="false">3 號・小熊<small>後衛・底線接球</small></button></div>
 <div class="controls" aria-label="觸控操作"><div class="dpad"><button data-move="up" aria-label="向上">▲</button><button data-move="left" aria-label="向左">◀</button><button data-move="down" aria-label="向下">▼</button><button data-move="right" aria-label="向右">▶</button></div><div class="actions"><button data-action="jump">跳躍</button><button data-action="hit" class="primary">擊球／發球</button><button data-action="switch">切換隊友</button></div></div>
 <div class="panel"><b>操作：</b> WASD／方向鍵沿球場 X、Y 軸移動；1、2、3 或 Tab 切換球員（球場聚焦時切換，Shift+Tab 離開）；空白鍵跳躍；J 擊球／發球；P 暫停。手機可直接點球員卡片或球場上的藍隊球員。<br><b>規則：</b> 兩隊各三人。未操作隊友會隨機跑位並嘗試接球；球落地即判分、出界由最後擊球隊失分。每隊最多三次觸球。金色落點圈提示球將落在哪裡；接近球影時擊球，跳躍可接高球。<br><b>提示：</b> 採街機式簡化規則，與正式排球規則不同。</div>
 </main><script>
@@ -53,9 +53,32 @@ if((prev-NET)*(ball.x-NET)<=0&&prev!==ball.x&&ball.z<78){award(lastTouch===null?
 if(ball.z<=0){const out=ball.x<COURT.l||ball.x>COURT.r||ball.y<COURT.t||ball.y>COURT.b;award(out?(lastTouch===null?1-serveSide:1-lastTouch):(ball.x<NET?1:0),out?'出界':'球落地');}}
 function action(name){if(name==='switch'){select(selected+1);return;}if(name==='pause'){if(phase==='idle'||phase==='over')return;paused=!paused;held.clear();el('pause').textContent=paused?'繼續':'暫停';return;}if(paused||phase==='idle'||phase==='over')return;if(name==='jump')jump(teams[0][selected]);if(name==='hit'){if(phase==='serve'&&serveSide===0)serve();else hitRequest=.22;}}
 function circle(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
-function drawPlayer(p){let color=(p.side?orange:blue)[p.i],active=!p.side&&p.i===selected;ctx.save();ctx.translate(p.x,p.y);ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(0,3,21,12,0,0,7);ctx.fill();if(active){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,25,0,7);ctx.stroke();}
-ctx.translate(0,-p.z*.58);ctx.strokeStyle='#142335';ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-8,9);ctx.lineTo(-10,20);ctx.moveTo(8,9);ctx.lineTo(10,20);ctx.stroke();
-ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(-19,-11,38,28,9);ctx.fill();circle(0,-13,12,'#f2cba5');ctx.fillStyle='#273348';ctx.beginPath();ctx.arc(0,-16,12,Math.PI,2*Math.PI);ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-17,0);ctx.lineTo(-26,-8);ctx.moveTo(17,0);ctx.lineTo(26,-8);ctx.stroke();ctx.fillStyle='#132238';ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText(p.i+1,0,10);if(p.flash>0){ctx.strokeStyle='#fff4a0';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,29,0,7);ctx.stroke();}if(active){ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(0,-38);ctx.lineTo(-7,-49);ctx.lineTo(7,-49);ctx.fill();}ctx.restore();}
+function petHead(kind){
+ const palette=['#f4f0e4','#ffc98e','#b8a79d','#ffc66b','#b3c8de','#f7e4bd'];
+ const fur=palette[kind],ink='#344052';
+ function oval(x,y,rx,ry,col,rot=0){ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y,rx,ry,rot,0,Math.PI*2);ctx.fill();}
+ function triangle(a,b,c,col){ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...c);ctx.closePath();ctx.fill();}
+ // Original rabbit, cat, bear, fox, koala and puppy silhouettes.
+ if(kind===0){oval(-9,-17,5.5,15,fur,-.16);oval(9,-17,5.5,15,fur,.16);oval(-9,-18,2.4,10,'#efacbc',-.16);oval(9,-18,2.4,10,'#efacbc',.16);}
+ if(kind===1||kind===3){triangle([-16,-5],[-17,-24],[-3,-14],fur);triangle([16,-5],[17,-24],[3,-14],fur);triangle([-13,-10],[-14,-19],[-6,-13],'#f28e9c');triangle([13,-10],[14,-19],[6,-13],'#f28e9c');}
+ if(kind===2){oval(-12,-12,8,8,fur);oval(12,-12,8,8,fur);oval(-12,-12,4,4,'#d9b6a4');oval(12,-12,4,4,'#d9b6a4');}
+ if(kind===4){oval(-15,-9,9,10,fur);oval(15,-9,9,10,fur);oval(-16,-9,5,6,'#e6d5e6');oval(16,-9,5,6,'#e6d5e6');}
+ if(kind===5){oval(-15,0,7,14,'#ad7e57',.28);oval(15,0,7,14,'#ad7e57',-.28);}
+ oval(0,0,17,16,fur);
+ if(kind===3){oval(-7,6,10,8,'#fff1d4',.25);oval(7,6,10,8,'#fff1d4',-.25);}
+ if(kind===2||kind===5)oval(0,7,10,7,'#f7e6d0');
+ if(kind===5)oval(8,-5,7,8,'#ad7e57',.18);
+ oval(-6,-2,2.7,3.7,ink);oval(6,-2,2.7,3.7,ink);
+ oval(-6.7,-3.1,.85,1.1,'#fff');oval(5.3,-3.1,.85,1.1,'#fff');
+ oval(-11,5,3.5,2.2,'#f5a5a8');oval(11,5,3.5,2.2,'#f5a5a8');
+ if(kind===4)oval(0,3,4,6,ink);else{oval(0,4,2.5,1.9,kind===0?'#df819e':ink);ctx.strokeStyle=ink;ctx.lineWidth=1.4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,6);ctx.quadraticCurveTo(-2,9,-4,7);ctx.moveTo(0,6);ctx.quadraticCurveTo(2,9,4,7);ctx.stroke();}
+ if(kind===1){ctx.strokeStyle='#a97760';ctx.lineWidth=1.1;ctx.beginPath();for(const y of [2,6]){ctx.moveTo(-13,y);ctx.lineTo(-19,y-2);ctx.moveTo(13,y);ctx.lineTo(19,y-2);}ctx.stroke();}
+}
+function drawPlayer(p){const color=(p.side?orange:blue)[p.i],active=!p.side&&p.i===selected;ctx.save();ctx.translate(p.x,p.y);ctx.fillStyle='#0005';ctx.beginPath();ctx.ellipse(0,3,21,12,0,0,7);ctx.fill();if(active){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,25,0,7);ctx.stroke();}
+ctx.translate(0,-p.z*.58);ctx.strokeStyle='#142335';ctx.lineWidth=8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-8,12);ctx.lineTo(-10,20);ctx.moveTo(8,12);ctx.lineTo(10,20);ctx.stroke();
+ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(-18,-3,36,23,8);ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-17,2);ctx.lineTo(-24,-5);ctx.moveTo(17,2);ctx.lineTo(24,-5);ctx.stroke();
+ctx.save();ctx.translate(0,-15);petHead(p.side*3+p.i);ctx.restore();ctx.fillStyle='#132238';ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillText(p.i+1,0,14);
+if(p.flash>0){ctx.strokeStyle='#fff4a0';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,29,0,7);ctx.stroke();}if(active){ctx.fillStyle='#fff';const ay=p.i===0?-57:-44;ctx.beginPath();ctx.moveTo(0,ay+9);ctx.lineTo(-7,ay);ctx.lineTo(7,ay);ctx.closePath();ctx.fill();}ctx.restore();}
 function draw(){ctx.fillStyle='#13263b';ctx.fillRect(0,0,W,H);for(let i=0;i<15;i++){ctx.fillStyle=i%2?'#2b4860':'#34566c';ctx.fillRect(i*68,12,57,54);ctx.fillRect(i*68,534,57,54);}ctx.fillStyle='#d7a05e';ctx.fillRect(COURT.l,COURT.t,COURT.r-COURT.l,COURT.b-COURT.t);ctx.fillStyle='#ce9251';for(let x=COURT.l;x<COURT.r;x+=48)ctx.fillRect(x,COURT.t,2,COURT.b-COURT.t);ctx.fillStyle='#3a8fb01a';ctx.fillRect(COURT.l,COURT.t,NET-COURT.l,COURT.b-COURT.t);ctx.fillStyle='#ff82561a';ctx.fillRect(NET,COURT.t,COURT.r-NET,COURT.b-COURT.t);ctx.strokeStyle='#fff2d0';ctx.lineWidth=4;ctx.strokeRect(COURT.l,COURT.t,COURT.r-COURT.l,COURT.b-COURT.t);for(const x of [NET-135,NET,NET+135]){ctx.beginPath();ctx.moveTo(x,COURT.t);ctx.lineTo(x,COURT.b);ctx.stroke();}ctx.fillStyle='#e7f6ff';ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.fillText('FLOW BLUE',275,84);ctx.fillText('SOLAR ORANGE',685,84);
 ctx.fillStyle='#152a46';ctx.fillRect(NET-7,COURT.t-12,14,COURT.b-COURT.t+24);ctx.fillStyle='#d5e9f4';ctx.fillRect(NET-3,COURT.t-12,6,COURT.b-COURT.t+24);for(let y=COURT.t;y<COURT.b;y+=16){ctx.fillStyle='#8ba7ba';ctx.fillRect(NET-7,y,14,2);}circle(NET,COURT.t-12,8,'#fff');circle(NET,COURT.b+12,8,'#fff');
 if(phase==='rally'){let l=landing();ctx.strokeStyle='#ffed71';ctx.lineWidth=3;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(l.x,l.y,23,0,7);ctx.stroke();ctx.setLineDash([]);}
