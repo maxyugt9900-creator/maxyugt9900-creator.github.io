@@ -16,12 +16,12 @@ header p{font-size:12px}header{gap:2px}nav{margin-bottom:2px!important}.stage{ma
 }
 html.court-touch,html.court-touch body{overflow:hidden;overscroll-behavior:none}
 </style></head>
-<body><main><header><div><h1>動物排球</h1><p>場內滑動跑位 · 兩側上下捲動 · 自動擊球 · V2.3</p></div><div class="score" id="score">藍隊 0 — 0 橙隊</div></header><nav aria-label="遊戲室導覽" style="margin:0 0 10px"><a href="../index.html" style="display:inline-block;padding:8px 12px;border:1px solid #7593a6;border-radius:8px;color:#a6edf4;background:#203347;text-decoration:none;font:600 14px system-ui">← 返回心流遊戲室</a></nav>
+<body><main><header><div><h1>動物排球</h1><p>場內滑動跑位 · 兩側上下捲動 · 上甩跳躍 · 自動擊球 · V2.4</p></div><div class="score" id="score">藍隊 0 — 0 橙隊</div></header><nav aria-label="遊戲室導覽" style="margin:0 0 10px"><a href="../index.html" style="display:inline-block;padding:8px 12px;border:1px solid #7593a6;border-radius:8px;color:#a6edf4;background:#203347;text-decoration:none;font:600 14px system-ui">← 返回心流遊戲室</a></nav>
 <div class="stage"><canvas id="game" width="860" height="550" aria-label="二維俯視排球球場，藍橙各三位球員"></canvas></div>
 <div class="bar"><span id="status" role="status">按開始進入比賽</span><label>勝分 <select id="win"><option>5</option><option selected>7</option><option>11</option></select></label><button class="primary" id="restart">開始／重新開始</button><button id="pause">暫停</button></div>
 <div class="cards" id="players"><button data-player="0" aria-pressed="true">1 號・兔兔<small>前鋒・近網進攻</small></button><button data-player="1" aria-pressed="false">2 號・貓咪<small>中場・中路支援</small></button><button data-player="2" aria-pressed="false">3 號・小熊<small>後衛・底線接球</small></button></div>
 <div class="controls" aria-label="觸控操作"><div class="dpad"><button data-move="up" aria-label="向上">▲</button><button data-move="left" aria-label="向左">◀</button><button data-move="down" aria-label="向下">▼</button><button data-move="right" aria-label="向右">▶</button></div><div class="actions"><button data-action="jump">跳躍</button><button data-action="serve" class="primary">提前發球</button><button data-action="switch">切換隊友</button></div></div>
-<div class="panel"><b>操作：</b> WASD／方向鍵沿球場 X、Y 軸移動；1、2、3 或 Tab 切換球員（球場聚焦時切換，Shift+Tab 離開）；空白鍵跳躍；J 提前發球（也會自動發球）；P 暫停。在球場任意位置滑動，按住持續跑，放開即停。輕點藍隊球員或卡片換人。<br><b>規則：</b> 兩隊各三人。未操作隊友會隨機跑位並嘗試接球；球落地即判分、出界由最後擊球隊失分。每隊最多三次觸球。金色落點圈提示球將落在哪裡；移動至球的附近且高度符合時會自動擊球，不必按鍵；跳躍可接高球。<br><b>提示：</b> 採街機式簡化規則，與正式排球規則不同。</div>
+<div class="panel"><b>操作：</b> WASD／方向鍵沿球場 X、Y 軸移動；1、2、3 或 Tab 切換球員（球場聚焦時切換，Shift+Tab 離開）；空白鍵跳躍；J 提前發球（也會自動發球）；P 暫停。在球場任意位置滑動，按住持續跑，放開即停。快速向上甩動可邊跑邊跳，慢慢向上滑則正常跑位；也可在第一指滑動時用第二指輕點球場跳躍。輕點藍隊球員或卡片換人。<br><b>規則：</b> 兩隊各三人。未操作隊友會隨機跑位並嘗試接球；球落地即判分、出界由最後擊球隊失分。每隊最多三次觸球。金色落點圈提示球將落在哪裡；移動至球的附近且高度符合時會自動擊球，不必按鍵；跳躍可接高球。<br><b>提示：</b> 採街機式簡化規則，與正式排球規則不同。</div>
 </main><script>
 'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');canvas.tabIndex=0;
@@ -115,19 +115,38 @@ document.querySelectorAll('[data-move]').forEach(b=>{const k=b.dataset.move;b.ad
 document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.action)));document.querySelectorAll('[data-player]').forEach(b=>b.addEventListener('click',()=>select(+b.dataset.player)));
 let drag=null;
 layoutCourt();window.addEventListener('resize',layoutCourt);
-function begin(id,x,y){
- if(drag)return;
+function begin(id,x,y,time=0,touch=false){
+ if(drag){if(touch&&drag.id!==id&&drag.touch)action('jump');return;}
  if(phase==='idle')newGame();
  const r=canvas.getBoundingClientRect(),sx=canvas.width/r.width,sy=canvas.height/r.height;
  const a=(x-r.left)*sx+(vertical?0:50),b=(y-r.top)*sy+(vertical?0:5);
  const tap=teams[0].map(project).find(p=>Math.hypot(a-p.x,b-p.y+p.z*.58)<Math.max(32,15*sx));
- drag={id,x,y,lastX:x,lastY:y,tap:tap?.i,moving:false,sx,sy};
+ drag={id,x,y,lastX:x,lastY:y,tap:tap?.i,moving:false,sx,sy,touch,points:[{x,y,time}],flicked:false};
 }
-function slide(id,x,y){
+function slide(id,x,y,time=0){
  const d=drag;
  if(!d||d.id!==id||paused||phase==='over')return;
  const u=x-d.x,v=y-d.y,n=Math.hypot(u,v);
  if(!d.moving&&n<4)return;
+ // Recognize a short, fast upward stroke in screen coordinates, even during a held drag.
+ if(d.touch){
+   const dy=y-d.lastY,dx=x-d.lastX;
+   const prev=d.points.at(-1);
+   if(dy>5||Math.abs(dx)>Math.abs(dy)*2+6||time-prev.time>160){
+     d.points=[{x:d.lastX,y:d.lastY,time:prev.time}];
+     d.flicked=false;
+   }
+   d.points.push({x,y,time});
+   d.points=d.points.filter(q=>time-q.time<=160).slice(-32);
+   if(!d.flicked){
+     for(const q of d.points){
+       const rise=q.y-y,elapsed=Math.max(1,time-q.time);
+       if(rise>=26&&rise/elapsed>=.45&&rise>=Math.abs(x-q.x)*1.3){
+         action('jump');d.flicked=true;break;
+       }
+     }
+   }
+ }
  const p=teams[0][selected];
  let a=(x-d.lastX)*d.sx,b=(y-d.lastY)*d.sy;
  d.lastX=x;d.lastY=y;d.moving=true;
@@ -137,9 +156,9 @@ function slide(id,x,y){
  d.dx=u/Math.max(18,n);d.dy=v/Math.max(18,n);
  if(n>25){d.x=x-25*u/n;d.y=y-25*v/n;}
 }
-function end(id,x,y,cancel){
+function end(id,x,y,cancel,time=0){
  if(!drag||drag.id!==id)return;
- if(!cancel)slide(id,x,y);
+ if(!cancel)slide(id,x,y,time);
  const d=drag;drag=null;
  if(!cancel&&!d.moving&&d.tap!==undefined)select(d.tap);
 }
@@ -168,20 +187,20 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseCour
 if(window.PointerEvent){
  canvas.addEventListener('pointerdown',e=>{
  if(e.pointerType==='touch')stopPan(e);
- if(drag||e.button!==0)return;
- begin(e.pointerId,e.clientX,e.clientY);
+ if(e.button!==0)return;
+ begin(e.pointerId,e.clientX,e.clientY,e.timeStamp,e.pointerType==='touch');
  try{canvas.setPointerCapture(e.pointerId)}catch{}
  });
- canvas.addEventListener('pointermove',e=>slide(e.pointerId,e.clientX,e.clientY));
- for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>end(e.pointerId,e.clientX,e.clientY,type!=='pointerup'));
+ canvas.addEventListener('pointermove',e=>slide(e.pointerId,e.clientX,e.clientY,e.timeStamp));
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>end(e.pointerId,e.clientX,e.clientY,type!=='pointerup',e.timeStamp));
 }else{
  for(const type of ['touchstart','touchmove','touchend','touchcancel'])canvas.addEventListener(type,e=>{
  if(e.cancelable)e.preventDefault();
  for(const t of Array.from(e.changedTouches)){
  const args=[t.identifier,t.clientX,t.clientY];
- if(type==='touchstart')begin(...args);
- else if(type==='touchmove')slide(...args);
- else end(...args,type==='touchcancel');
+ if(type==='touchstart')begin(...args,e.timeStamp,true);
+ else if(type==='touchmove')slide(...args,e.timeStamp);
+ else end(...args,type==='touchcancel',e.timeStamp);
  }
  },{passive:false});
 }
