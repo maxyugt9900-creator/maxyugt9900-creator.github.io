@@ -18,13 +18,16 @@ main{max-width:1380px}.battle{grid-template-columns:minmax(0,4fr) minmax(195px,1
 #roster[data-view=move] .both{background:#3489a7}
 #roster[data-view=attack] .both{background:#b65066}
 @media(max-width:500px){.roster{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .pattern{gap:1px}}
-</style></head><body><main><nav aria-label="遊戲室導覽" style="margin:0 0 10px"><a href="../index.html" style="display:inline-block;padding:8px 12px;border:1px solid #7593a6;border-radius:8px;color:#a6edf4;background:#203347;text-decoration:none;font:600 14px system-ui">← 返回心流遊戲室</a></nav><div class="eyebrow">HEART FLOW / TACTICAL BOARD</div><h1>英雄人物棋</h1><p class="muted">原創企劃：心流 · AI 協作實作：小鈴 · V0.7 · 選角戰術預覽</p>
-<section class="panel" id="setup"><h2>選擇關卡與出戰英雄（3～5 名，已解鎖 <span id="total"></span> 名）</h2><section class="stage-choice"><h2>戰役關卡 · 8 關全開放</h2><div id="stageGrid" class="stage-grid"></div><label for="difficulty">難易度</label><select id="difficulty"><option value="easy">簡單</option><option value="normal" selected>普通</option><option value="hard">困難</option><option value="expert">極限</option></select><div id="stageInfo" class="stage-info" aria-live="polite"></div></section><div class="map-choice"><label for="map">選擇戰場</label><select id="map"><option value="tech">科技戰場・星際要塞</option><option value="medieval">中古世紀・王城遺跡</option></select><p id="mapinfo" class="muted"></p><div id="mini" aria-label="戰場預覽，亮格為障礙"></div></div><p>支援英雄可用一次攻擊換取施法。選取英雄後，在棋盤上方點選目標。技能可穿越障礙，距離按上下左右格數合計。</p><details class="stage-info"><summary>隱藏英雄試煉 · <span id="progress"></span></summary><p id="trials"></p><small>不限關卡及難度。解鎖紀錄保存在此瀏覽器。</small></details><div class="rangeTools" role="group" aria-label="選角範圍顯示">
+#board .cell.curable{opacity:1;box-shadow:inset 0 0 0 3px #61ffae;background-color:#114836}
+.curable::after{content:attr(data-gain);position:absolute;right:1px;top:1px;font:bold 13px system-ui;background:#a2ffd1;color:#073425;padding:1px 3px;border-radius:5px;pointer-events:none}
+#support .healResult{color:#afffd0;font-weight:bold;display:block}
+</style></head><body><main><nav aria-label="遊戲室導覽" style="margin:0 0 10px"><a href="../index.html" style="display:inline-block;padding:8px 12px;border:1px solid #7593a6;border-radius:8px;color:#a6edf4;background:#203347;text-decoration:none;font:600 14px system-ui">← 返回心流遊戲室</a></nav><div class="eyebrow">HEART FLOW / TACTICAL BOARD</div><h1>英雄人物棋</h1><p class="muted">原創企劃：心流 · AI 協作實作：小鈴 · V0.7.1 · 回春操作修正</p>
+<section class="panel" id="setup"><h2>選擇關卡與出戰英雄（3～5 名，已解鎖 <span id="total"></span> 名）</h2><section class="stage-choice"><h2>戰役關卡 · 8 關全開放</h2><div id="stageGrid" class="stage-grid"></div><label for="difficulty">難易度</label><select id="difficulty"><option value="easy">簡單</option><option value="normal" selected>普通</option><option value="hard">困難</option><option value="expert">極限</option></select><div id="stageInfo" class="stage-info" aria-live="polite"></div></section><div class="map-choice"><label for="map">選擇戰場</label><select id="map"><option value="tech">科技戰場・星際要塞</option><option value="medieval">中古世紀・王城遺跡</option></select><p id="mapinfo" class="muted"></p><div id="mini" aria-label="戰場預覽，亮格為障礙"></div></div><p>支援英雄可用一次攻擊換取施法。選取英雄後，在棋盤上方點選目標。晨曦祭司也可直接點綠框棋子補血。技能可穿越障礙，距離按上下左右格數合計。</p><details class="stage-info"><summary>隱藏英雄試煉 · <span id="progress"></span></summary><p id="trials"></p><small>不限關卡及難度。解鎖紀錄保存在此瀏覽器。</small></details><div class="rangeTools" role="group" aria-label="選角範圍顯示">
 <button id="both" aria-pressed="true">移動＋攻擊</button><button id="move" aria-pressed="false">只看移動</button><button id="attack" aria-pressed="false">只看攻擊</button></div>
 <div class="rangeKey"><span style="--swatch:#3489a7">移動</span><span style="--swatch:#b65066">攻擊</span><span style="--swatch:#a58dcb">兩者皆可</span><span style="--swatch:#e8d47a">自身</span></div>
 <p class="muted">每格代表棋盤一格，右方為敵軍方向。示意圖以空地為準，不含支援技能。點選人物卡即可加入或移出隊伍。</p>
 <div id="roster" class="roster" data-view="both"></div><div class="toolbar"><span id="count"></span><button id="start" class="primary">開始戰鬥 ▶</button></div><p class="muted">每位角色每回合可以移動一次、攻擊一次，順序自由。一般移動不可穿過棋子或障礙；跳躍與瞬移可跨越障礙，但不能停在被占用的格子。直線、斜線遠攻會被遮擋；跳躍型與脈衝型攻擊例外。</p></section>
-<section class="panel hidden" id="game"><div class="toolbar"><span id="status" role="status"></span><button id="rotate">旋轉視角 ↻</button><button id="end" class="primary">結束回合</button><button id="retry">重打本關</button><button id="reset">返回選關</button><button id="nextStage" class="primary hidden">下一關 →</button></div><div id="outcome" class="result" aria-live="polite"></div><div id="support" aria-live="polite"></div><div class="battle"><div><div class="board-scroll"><div id="board" class="board" aria-label="13乘9戰棋棋盤"></div></div><p class="legend"><b>■ 可移動</b><strong>■ 可攻擊</strong><span>黃框：選中角色 · 圖紋格為障礙</span><span>藍框：我方 / 紅框：敵方</span></p><p class="muted">點擊我方棋子查看範圍；點藍色空格移動，點紅色敵棋攻擊。也能查看敵方能力。</p></div><div class="side"><div id="detail"></div><div><h3>戰況紀錄</h3><div id="log" class="log" role="log"></div></div></div></div></section></main>
+<section class="panel hidden" id="game"><div class="toolbar"><span id="status" role="status"></span><button id="rotate">旋轉視角 ↻</button><button id="end" class="primary">結束回合</button><button id="retry">重打本關</button><button id="reset">返回選關</button><button id="nextStage" class="primary hidden">下一關 →</button></div><div id="outcome" class="result" aria-live="polite"></div><div id="support" aria-live="polite"></div><div class="battle"><div><div class="board-scroll"><div id="board" class="board" aria-label="13乘9戰棋棋盤"></div></div><p class="legend"><b>■ 可移動</b><strong>■ 可攻擊</strong><span>黃框：選中角色 · 圖紋格為障礙</span><span>藍框：我方 / 紅框：敵方</span></p><p class="muted">選祭司後點綠框即可回春，點空白非移動格可取消。點擊我方棋子查看範圍；點藍色空格移動，點紅色敵棋攻擊。也能查看敵方能力。</p></div><div class="side"><div id="detail"></div><div><h3>戰況紀錄</h3><div id="log" class="log" role="log"></div></div></div></div></section></main>
 <script>
 'use strict';
 const W=13,H=9, $=id=>document.getElementById(id);
@@ -161,14 +164,22 @@ const damage=(u,q)=>Math.max(1,u.t.atk+bonus(u)-(left(q,'guard')?2:0));
 function eligible(u,q){
  return phase==='player'&&u.side===0&&u.hp>0&&!u.hit&&u.t.skill&&q.side===0&&q.hp>0&&distance(u,q)<=3&&(u.t.skill!=='heal'||q.hp<q.t.hp);
 }
+const canHeal=(u,q)=>!!(u&&q&&u.t.skill==='heal'&&eligible(u,q));
+const gainFor=q=>Math.min(4,q.t.hp-q.hp);
 function cast(u,q){
  if(!units.includes(u)||!units.includes(q)||!eligible(u,q))return;
  u.hit=true;
- let k=u.t.skill,amount=Math.min(4,q.t.hp-q.hp);
+ let k=u.t.skill,amount=gainFor(q);
  if(k==='heal'){q.hp+=amount;if(amount>0)healed=true;}
  else q[k]=round+1;
  log(u.t.n+' → '+q.t.n+' · '+u.t.spell+(k==='heal'?' +'+amount+' HP':' 至第 '+(round+1)+' 回合結束'));
  render();
+ if(k==='heal'){
+  const result=document.createElement('span');
+  result.className='healResult';
+  result.textContent='回春成功 · '+q.t.n+' +'+amount+' HP（'+q.hp+'/'+q.t.hp+'）';
+  $('support').prepend(result);
+ }
 }
 function controls(u){
  const el=$('support');
@@ -177,11 +188,19 @@ function controls(u){
  el.textContent=u.t.desc+(u.hit?' 本回合已行動（攻擊／技能）':' 選擇施法目標（取代攻擊，同效果刷新、不累加）');
  if(u.hit)return;
  let targets=alive(0).filter(q=>eligible(u,q));
- if(!targets.length)el.append(' 範圍內沒有可用目標。');
+ if(u.t.skill==='heal'){
+  if(targets.length)el.textContent='回春｜點綠框棋子或下方按鈕補血。若要改選角色，先按取消。';
+  else{
+   const hurt=alive(0).filter(q=>q.hp<q.t.hp);
+   el.textContent=hurt.length?'回春｜最近的受傷英雄距離 '+Math.min(...hurt.map(q=>distance(u,q)))+' 格，需在 3 格內。'+(u.moved?'本回合已移動。':'可先移動靠近。'):'回春｜存活英雄皆滿血，無需治療。';
+  }
+  const cancel=document.createElement('button');
+  cancel.textContent='取消選取';cancel.onclick=()=>{selected=null;render()};el.append(cancel);
+ }else if(!targets.length)el.append(' 範圍內沒有可用目標。');
  for(let q of targets){
  let b=document.createElement('button');
  b.textContent=u.t.spell+' → '+q.t.n+' '+q.hp+'/'+q.t.hp;
- b.onclick=()=>cast(u,q);el.append(b);
+ if(u.t.skill==='heal')b.textContent+='（+'+gainFor(q)+' HP）';b.onclick=()=>cast(u,q);el.append(b);
  }
 }
 function terrain(){
@@ -195,10 +214,14 @@ function terrain(){
  }
 }
 
-function render(){let u=units.find(q=>q.id===selected&&q.hp>0), active=u&&u.side===0&&phase==='player', movable=active&&!u.moved?new Set(moves(u).map(p=>key(p.x,p.y))):new Set();$('board').innerHTML='';$('board').className='board '+mapName;controls(u);let m=maps[mapName];$('board').removeAttribute('style');if(m.p){$('board').classList.add('themed');['--tile1','--tile2','--tileborder','--glow'].forEach((k,i)=>$('board').style.setProperty(k,m.p[i]))}for(let y=0;y<H;y++)for(let x=0;x<W;x++){let q=at(x,y),b=document.createElement('button');b.className='cell';if(blocked(x,y)){b.classList.add('blocked');b.textContent=m.icon||'◇';b.disabled=true;}if(movable.has(key(x,y)))b.classList.add('move');if(active&&!u.hit&&q&&q.side===1&&canHit(u,x,y))b.classList.add('attack');if(q){b.classList.add(q.side?'enemy':'friend');if(q.id===selected)b.classList.add('selected');if(q.side===0&&q.moved&&q.hit)b.classList.add('done');b.innerHTML='<canvas class="model" aria-hidden="true"></canvas><span class="nm">'+q.t.n.slice(0,2)+'</span><span class="hp">'+q.hp+'/'+q.t.hp+'</span><span class="hpbar"><i style="width:'+q.hp/q.t.hp*100+'%"></i></span>'+((bonus(q)||left(q,'guard'))?'<span class="buff">'+(bonus(q)?'攻↑'+left(q,'power'):'')+(left(q,'guard')?'盾'+left(q,'guard'):'')+'</span>':'')}b.setAttribute('aria-label',(x+1)+','+(y+1)+' '+(q?q.t.n+' HP '+q.hp:blocked(x,y)?'障礙':'空格'));b.onclick=()=>clickCell(x,y);$('board').append(b);if(q)drawModel(b.querySelector('canvas'),q,!!q.side)}$('status').textContent=currentStage.n+'｜'+currentDifficulty.label+'｜'+maps[mapName].label+'｜第 '+round+' 回合｜'+(phase==='player'?'我方行動':phase==='ai'?'敵方行動':'戰鬥結束')+'｜我 '+alive(0).length+' : 敵 '+alive(1).length;$('end').disabled=phase!=='player';$('detail').innerHTML=u?'<h3>'+u.t.n+'</h3><p>HP '+u.hp+'/'+u.t.hp+'　ATK '+(u.t.atk+bonus(u))+(bonus(u)?'（戰歌剩 '+left(u,'power')+' 回合）':'')+(left(u,'guard')?' · 減傷2 剩 '+left(u,'guard')+' 回合':'')+'</p><p>'+u.t.desc+'</p><p>移動：'+(u.moved?'已用':'可用')+' / 攻擊：'+(u.hit?'已用':'可用')+'</p>'+patternHTML(u.t)+'<small>藍移動 / 紅攻擊 / 紫重疊<br>示意圖未計入棋盤障礙與其他棋子</small>':'<h3>戰術情報</h3><p>選擇一枚棋子查看資料。</p>'}
+function render(){let u=units.find(q=>q.id===selected&&q.hp>0), active=u&&u.side===0&&phase==='player', movable=active&&!u.moved?new Set(moves(u).map(p=>key(p.x,p.y))):new Set();$('board').innerHTML='';$('board').className='board '+mapName;controls(u);let m=maps[mapName];$('board').removeAttribute('style');if(m.p){$('board').classList.add('themed');['--tile1','--tile2','--tileborder','--glow'].forEach((k,i)=>$('board').style.setProperty(k,m.p[i]))}for(let y=0;y<H;y++)for(let x=0;x<W;x++){let q=at(x,y),b=document.createElement('button');b.className='cell';if(blocked(x,y)){b.classList.add('blocked');b.textContent=m.icon||'◇';b.disabled=true;}if(movable.has(key(x,y)))b.classList.add('move');if(active&&!u.hit&&q&&q.side===1&&canHit(u,x,y))b.classList.add('attack');if(q){b.classList.add(q.side?'enemy':'friend');if(q.id===selected)b.classList.add('selected');if(q.side===0&&q.moved&&q.hit)b.classList.add('done');b.innerHTML='<canvas class="model" aria-hidden="true"></canvas><span class="nm">'+q.t.n.slice(0,2)+'</span><span class="hp">'+q.hp+'/'+q.t.hp+'</span><span class="hpbar"><i style="width:'+q.hp/q.t.hp*100+'%"></i></span>'+((bonus(q)||left(q,'guard'))?'<span class="buff">'+(bonus(q)?'攻↑'+left(q,'power'):'')+(left(q,'guard')?'盾'+left(q,'guard'):'')+'</span>':'')}b.setAttribute('aria-label',(x+1)+','+(y+1)+' '+(q?q.t.n+' HP '+q.hp:blocked(x,y)?'障礙':'空格'));if(canHeal(u,q)){
+ b.classList.add('curable');b.setAttribute('data-gain','+'+gainFor(q));
+ b.setAttribute('aria-label','回春 '+q.t.n+'，恢復 '+gainFor(q)+' 點生命');
+}
+b.onclick=()=>clickCell(x,y);$('board').append(b);if(q)drawModel(b.querySelector('canvas'),q,!!q.side)}$('status').textContent=currentStage.n+'｜'+currentDifficulty.label+'｜'+maps[mapName].label+'｜第 '+round+' 回合｜'+(phase==='player'?'我方行動':phase==='ai'?'敵方行動':'戰鬥結束')+'｜我 '+alive(0).length+' : 敵 '+alive(1).length;$('end').disabled=phase!=='player';$('detail').innerHTML=u?'<h3>'+u.t.n+'</h3><p>HP '+u.hp+'/'+u.t.hp+'　ATK '+(u.t.atk+bonus(u))+(bonus(u)?'（戰歌剩 '+left(u,'power')+' 回合）':'')+(left(u,'guard')?' · 減傷2 剩 '+left(u,'guard')+' 回合':'')+'</p><p>'+u.t.desc+'</p><p>移動：'+(u.moved?'已用':'可用')+' / 攻擊：'+(u.hit?'已用':'可用')+'</p>'+patternHTML(u.t)+'<small>藍移動 / 紅攻擊 / 紫重疊<br>示意圖未計入棋盤障礙與其他棋子</small>':'<h3>戰術情報</h3><p>選擇一枚棋子查看資料。</p>'}
 function attack(u,q){if(u.hit||q.hp<=0||!canHit(u,q.x,q.y))return false;u.hit=true;q.hp=Math.max(0,q.hp-damage(u,q));log(u.t.n+' 攻擊 '+q.t.n+' −'+damage(u,q)+(q.hp===0?'（擊倒）':''));return true}
 function finish(){if(alive(0).length&&alive(1).length)return false;phase='over';let won=alive(0).length>0;$('outcome').textContent=won?(stageIndex===stages.length-1?'最終關卡勝利！':'關卡勝利：'+currentStage.n):'反派勝利——再挑戰一次';if(won)award();if(won&&stageIndex<stages.length-1)$('nextStage').classList.remove('hidden');render();return true}
-function clickCell(x,y){if(phase!=='player'||blocked(x,y))return;let u=units.find(q=>q.id===selected&&q.hp>0),q=at(x,y);if(u&&u.side===0){if(q&&q.side===1&&!u.hit&&canHit(u,x,y)){attack(u,q);if(!finish())render();return}if(!q&&!u.moved&&moves(u).some(p=>p.x===x&&p.y===y)){u.x=x;u.y=y;u.moved=true;log(u.t.n+' 移動至 '+(x+1)+','+(y+1));render();return}}selected=q?q.id:null;render()}
+function clickCell(x,y){if(phase!=='player'||blocked(x,y))return;let u=units.find(q=>q.id===selected&&q.hp>0),q=at(x,y);if(canHeal(u,q)){cast(u,q);return}if(u&&u.side===0){if(q&&q.side===1&&!u.hit&&canHit(u,x,y)){attack(u,q);if(!finish())render();return}if(!q&&!u.moved&&moves(u).some(p=>p.x===x&&p.y===y)){u.x=x;u.y=y;u.moved=true;log(u.t.n+' 移動至 '+(x+1)+','+(y+1));render();return}}selected=q?q.id:null;render()}
 function target(u){return alive(0).filter(q=>canHit(u,q.x,q.y)).sort((a,b)=>(a.hp<=damage(u,a)?-1:0)-(b.hp<=damage(u,b)?-1:0)||a.hp-b.hp)[0]}
 function aiAction(u){if(!u||u.hp<=0)return;let q=target(u);if(q)attack(u,q);if(finish())return;let enemies=alive(0);let options=[{x:u.x,y:u.y},...moves(u)], ox=u.x,oy=u.y;function score(p){u.x=p.x;u.y=p.y;let hit=!u.hit&&enemies.some(t=>canHit(u,t.x,t.y));let dist=Math.min(...enemies.map(t=>distance(u,t)));let risk=enemies.reduce((n,t)=>n+(canHit(t,u.x,u.y)?1:0),0);u.x=ox;u.y=oy;return (hit?100:0)-dist*4-risk*(u.hit?2:0.5)*currentDifficulty.risk}options.sort((a,b)=>score(b)-score(a));let p=options[0];if(p.x!==ox||p.y!==oy){u.x=p.x;u.y=p.y;u.moved=true;log(u.t.n+' 移動')}q=target(u);if(q)attack(u,q);finish()}
 function endTurn(){if(phase!=='player')return;phase='ai';selected=null;alive(1).forEach(u=>{u.moved=false;u.hit=false});render();let list=alive(1),i=0;function step(){if(phase!=='ai')return;if(i<list.length){aiAction(list[i++]);render();if(phase==='ai')timer=setTimeout(step,220)}else{round++;alive(0).forEach(u=>{
