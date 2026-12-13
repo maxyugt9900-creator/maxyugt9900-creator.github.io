@@ -3,14 +3,18 @@
 <style>
 :root{color-scheme:dark;--ink:#eef5ff;--muted:#aabbd0;--border:#344760}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#243a54,#0b1321 65%);color:var(--ink);font:16px/1.5 system-ui,"Microsoft JhengHei",sans-serif}main{max-width:900px;margin:auto;padding:16px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}a{color:#8edaff}h1{font-size:clamp(24px,5vw,40px);margin:8px 0}small,.muted{color:var(--muted)}.stats,.pair,.buttons{display:grid;gap:10px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}.pair,.buttons{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{background:#142338;border:1px solid var(--border);border-radius:12px;padding:14px;min-width:0}.stats .panel{padding:10px 3px}.stat{font-size:clamp(19px,4vw,27px);font-weight:800;font-variant-numeric:tabular-nums}.bar{height:6px;background:#33475d;margin:10px 0;border-radius:4px;overflow:hidden}.bar i{display:block;background:#63d4ff;height:100%;width:100%}.yard{background:linear-gradient(#233e58 0 65%,#182735 65%);border-radius:12px;overflow:hidden;margin:12px 0}.yard svg{width:100%;display:block;max-height:260px}.code{font:800 clamp(18px,4vw,30px)/1.4 ui-monospace,monospace;letter-spacing:.05em;overflow-wrap:anywhere}.seal{background:#e4ba50;color:#1c2632;border-radius:6px;padding:7px 10px;margin-top:5px}.paper{background:#f2f5f7;color:#152030;border-left:5px solid #9daebc}.paper small{color:#46566b}.buttons{margin-top:10px}button,select{font:inherit;font-weight:700;border:1px solid #53718c;border-radius:8px;padding:11px;color:inherit;background:#263d56;cursor:pointer}button:disabled{opacity:.4;cursor:default}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #ffdf7b;outline-offset:3px}.pass{background:#125b40;border-color:#40bd8a}.hold{background:#722f3d;border-color:#df7d87}.feedback{margin-top:10px;text-align:center;min-height:55px}.setup{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.setup select{max-width:100%;flex:1}.result{text-align:center;margin-top:12px}.result strong{color:#ffdc82;font-size:26px}.foot{margin:12px 0;font-size:13px;color:var(--muted)}@media(max-width:460px){main{padding:10px}.pair{grid-template-columns:1fr}.panel{padding:11px}.code{font-size:23px}.stats small{font-size:11px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 .yard{position:relative;background:#152b43}.yard canvas{display:block;width:100%;height:auto;aspect-ratio:900/340}.yard-label{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;font-size:clamp(9px,2vw,13px);color:#e7f8ff;pointer-events:none;text-shadow:0 2px 4px #000}.yard-label span{background:#142337d9;border:1px solid #6a90a8;border-radius:5px;padding:3px 8px}.yard-label b{letter-spacing:1px}
+
+[hidden]{display:none!important}.setup select{flex:1 1 130px;min-width:0}#guide{font-size:14px;color:#b4dcf4;margin:9px 0}.yard canvas{max-height:216px;object-fit:contain}.pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.pair .code{font-size:clamp(13px,3.55vw,26px);letter-spacing:0;white-space:nowrap}.pair .panel{padding:clamp(6px,2vw,14px);font-size:clamp(12px,2vw,16px)}.seal{padding:3px;margin:0}.pair .code{margin-bottom:5px}.pair small{display:block;border-bottom:1px solid #8ca3b677;padding-bottom:5px;margin-bottom:6px;font-size:12px}.extra{border-top:1px dashed #8597a8;padding-top:5px}#scanner{margin:8px 0;width:100%;background:#134761;color:#c5f4ff}#scanner:before{content:"";display:inline-block;width:54px;height:16px;margin-right:10px;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px,currentColor 4px 5px,transparent 5px 8px)}#scanner:disabled{opacity:.75}#slip{background:#fff7e6;color:#273545;margin:9px 0 13px;border-radius:6px;padding:10px 13px;box-shadow:0 4px #aad8ee,0 8px #f0b8bf;border-left:5px dotted #b9ac93}.sheetline{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px;font-size:13px}.signrow{border-top:1px dashed #a7a08f;padding-top:7px;margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}#signature{flex:1;min-width:70px;text-align:center;border-bottom:1px solid #827966;font:italic bold 23px KaiTi,DFKai-SB,serif;color:#183d87;min-height:32px}#stamps{display:flex;gap:5px;flex-wrap:wrap}#stamps button{font-size:14px;padding:8px;border:1px dashed #9f443a;color:#993f34;background:#fffcf6}#stamps .done:disabled{border:3px double #b02323;color:#b02323;opacity:1;transform:rotate(-5deg);padding:6px}.feedback{padding:8px;min-height:40px}.buttons button{padding:12px 5px}
 </style></head><body><main>
 <header><div><small>HEARTFLOW // GATE CONTROL</small><h1>心流放櫃</h1></div><a href="../index.html">← 返回遊戲室</a></header><div data-bgm-mount></div>
-<div class="stats"><div class="panel"><small>得分</small><div class="stat" id="score">0</div></div><div class="panel"><small>時間</small><div class="stat" id="time">60</div></div><div class="panel"><small>連擊</small><div class="stat" id="combo">0</div></div><div class="panel"><small>正確率</small><div class="stat" id="acc">—</div></div></div><div class="bar"><i id="bar"></i></div>
+<div class="panel setup"><label for="job">作業</label><select id="job"><option value="basic">一般放櫃</option><option value="scan">儀檢模式</option><option value="paper">三聯單模式</option><option selected value="all">綜合模式</option></select><label for="mode">難度</label><select id="mode"><option value="easy">新人・90 秒</option><option value="normal" selected>專責・60 秒</option><option value="hard">菁英・45 秒</option><option value="practice">自由練習・不限時</option></select><button id="start">開始挑戰</button><button id="pause" disabled>暫停</button><button id="end" disabled>結算</button></div><p id="guide"></p><div class="stats"><div class="panel"><small>得分</small><div class="stat" id="score">0</div></div><div class="panel"><small>時間</small><div class="stat" id="time">60</div></div><div class="panel"><small>連擊</small><div class="stat" id="combo">0</div></div><div class="panel"><small>正確率</small><div class="stat" id="acc">—</div></div></div><div class="bar"><i id="bar"></i></div>
 <section class="yard" aria-label="3D 貨櫃場站"><canvas id="yard3d" width="900" height="340" aria-label="立體場站、貨櫃車進出及閘門動畫"></canvas><div class="yard-label"><b>3D TERMINAL / GATE 01</b><span id="yard-state" role="status">待命</span></div></section>
-<div class="pair"><section class="panel"><small>01 / 現場貨櫃實體</small><div>貨櫃號碼</div><div class="code" id="realbox">HFGU 0000000</div><div>實體封條號碼</div><div class="code seal" id="realseal">HF 0000000</div></section><section class="panel paper"><small>02 / 模擬放行單 GATE PASS</small><div>申報貨櫃號碼</div><div class="code" id="docbox">HFGU 0000000</div><div>申報封條號碼</div><div class="code" id="docseal">HF 0000000</div></section></div>
+<div class="pair"><section class="panel"><small>01 / 現場實體</small><div>貨櫃號碼</div><div class="code" id="realbox">HFGU 0000000</div><div>實體封條號碼</div><div class="code seal" id="realseal">HF 0000000</div><div id="physical" class="extra"></div></section><section class="panel paper"><small>02 / 放行單</small><div>申報貨櫃號碼</div><div class="code" id="docbox">HFGU 0000000</div><div>申報封條號碼</div><div class="code" id="docseal">HF 0000000</div><div id="declared" class="extra"></div></section></div>
+<button id="scanner" hidden disabled>模擬掃描電子封條</button>
+<section id="slip"><div class="sheetline"><strong>貨櫃出站三聯單</strong><span id="serial">待派車</span><span id="copybox"></span></div><div class="signrow">司機簽名 <span id="signature"></span><div id="stamps"><button id="stamp1" disabled>第1聯蓋章</button><button id="stamp2" disabled>第2聯蓋章</button><button id="stamp3" disabled>第3聯蓋章</button></div></div></section>
 <div class="panel feedback" id="feedback" role="status">核對櫃號與封條，兩者皆正確才能放行。</div><div class="buttons"><button class="pass" id="pass" disabled>✓ 確認放行 [F]</button><button class="hold" id="hold" disabled>✕ 異常攔截 [J]</button></div>
-<div class="panel result" id="result" hidden></div><div class="panel setup"><label for="mode">難度</label><select id="mode"><option value="easy">新人・90 秒</option><option value="normal" selected>專責・60 秒</option><option value="hard">菁英・45 秒</option><option value="practice">自由練習・不限時</option></select><button id="start">開始挑戰</button><button id="pause" disabled>暫停</button><button id="end" disabled>結算</button></div>
-<p class="foot">已處理 <b id="total">0</b> 櫃　最高連擊 <b id="best">0</b>　錯誤放行 <b id="errors">0</b>　｜　F 放行、J 攔截。所有資料隨機生成，僅供遊戲訓練，非實際放行程序。</p></main>
+<div class="panel result" id="result" hidden></div>
+<p class="foot">已處理 <b id="total">0</b> 櫃　最高連擊 <b id="best">0</b>　錯誤放行 <b id="errors">0</b>　｜　F 放行、J 攔截、S 掃描。錯蓋扣 50 分並攔截。所有資料隨機生成，僅供遊戲訓練，非實際放行程序。</p></main>
 <script>
 (()=>{const $=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)],digits=n=>Array.from({length:n},()=>rnd(10)).join('');
 let active=false,paused=false,locked=false,timer=null,advance=null,mode='normal',duration=60,remaining=60,deadline=0,score=0,total=0,correct=0,combo=0,best=0,errors=0,current;
@@ -48,7 +52,7 @@ if(scenePhase!=='idle'&&current){let p=project([truckX-2.2,3.03,2.88]);if(p[0]>3
 const ease=t=>t*t*(3-2*t);
 function setScene(p){scenePhase=p;sceneAge=0;const labels={idle:'待命',arrival:'貨櫃車駛入中',inspect:'停車核對',exit:'放行離場',hold:'攔截・移至待查區'};$('yard-state').textContent=labels[p];drawYard()}
 function animate(t){frameId=0;let dt=Math.max(0,(t-lastFrame)/1000||0);lastFrame=t;if(active&&!paused){sceneAge+=dt;let time=reduced?.08:scenePhase==='arrival'?1.25:scenePhase==='exit'?1.22:1.0;
-if(scenePhase==='arrival'){let r=Math.min(1,sceneAge/time);truckX=-23+23*ease(r);if(r===1){truckX=0;locked=false;setScene('inspect');buttons(true)}}
+if(scenePhase==='arrival'){let r=Math.min(1,sceneAge/time);truckX=-23+23*ease(r);if(r===1){truckX=0;locked=false;setScene('inspect');buttons(true);msg(current.electronic?'請先掃描電子封條。':current.paper?'核對資料與簽名，再決定攔截或蓋章。':'請核對櫃號及封條。')}}
 else if(scenePhase==='exit'||scenePhase==='hold'){let r=Math.min(1,sceneAge/time);if(scenePhase==='exit'){gateAngle=Math.min(83,r*330);truckX=24*ease(Math.max(0,(r-.2)/.8))}else{truckX=-24*ease(r)}if(r===1)next()}
 }drawYard();if(active&&!paused&&scenePhase!=='inspect')frameId=requestAnimationFrame(animate)}
 function kick(){if(!frameId){lastFrame=performance.now();frameId=requestAnimationFrame(animate)}}
@@ -59,12 +63,86 @@ const durationFor=m=>({easy:90,normal:60,hard:45,practice:60})[m];
 function alter(s,hard){const a=s.split(''),i=s.indexOf(' ')+1+rnd(s.length-s.indexOf(' ')-1),old=a[i],pairs={0:'O',O:'0',1:'I',I:'1',5:'S',S:'5',8:'B',B:'8',2:'Z',Z:'2',6:'G',G:'6'};a[i]=hard&&pairs[old]?pairs[old]:/\d/.test(old)?String((Number(old)+1+rnd(9))%10):'0';return a.join('')}
 function draw(){for(const [id,v] of Object.entries({score,total,combo,best,errors,time:mode==='practice'?'∞':remaining,acc:total?Math.round(correct/total*100)+'%':'—'}))$(id).textContent=v;$('bar').style.width=(mode==='practice'?100:remaining/duration*100)+'%'}
 function msg(t,c='#b8cadd'){$('feedback').textContent=t;$('feedback').style.color=c}
-function buttons(on){$('pass').disabled=$('hold').disabled=!on}
-function next(){if(!active||paused)return;locked=true;buttons(false);let box=pick(['HFGU','XFGU','QSLU','ZNTU','YTRU'])+' '+digits(7),seal='HF '+Array.from({length:7},()=>mode==='hard'?pick('0123456789OISBZG'):rnd(10)).join(''),db=box,ds=seal;if(Math.random()<.44){if(mode!=='easy'&&Math.random()<.33)db=alter(box,false);else ds=alter(seal,mode==='hard');if(mode==='hard'&&Math.random()<.18){db=alter(box,false);if(ds===seal)ds=alter(seal,true)}}current={box,seal,db,ds,match:box===db&&seal===ds};for(const [id,v] of Object.entries({realbox:box,realseal:seal,docbox:db,docseal:ds}))$(id).textContent=v;truckColor=pick(['#ad4937','#246887','#647d4a','#856740','#80516e']);signal='#ed5454';gateAngle=0;truckX=-23;setScene('arrival');kick()}
-function answer(pass){if(!active||paused||locked)return;tick();if(!active)return;locked=true;buttons(false);total++;const ok=pass===current.match,reason=[current.box!==current.db?'櫃號不一致':'',current.seal!==current.ds?'封條不一致':''].filter(Boolean).join('、');let delta;if(ok){correct++;combo++;best=Math.max(best,combo);delta=(pass?100:150)+(combo%5===0?100:0);msg((pass?'✓ 正確放行':'✓ 正確攔截：'+reason)+'　+'+delta+' 分'+(combo%5===0?'｜連擊獎勵！':''),'#74e8b2')}else{combo=0;delta=pass?-200:-50;if(pass)errors++;msg((pass?'✕ 錯誤放行：'+reason:'✕ 資料一致，不應攔截')+'　'+delta+' 分','#ffa9ad')}score+=delta;signal=pass?(ok?'#42dd8a':'#fbbf24'):'#ed5454';setScene(pass?'exit':'hold');kick();draw()}
-function finish(){active=paused=false;clearInterval(timer);clearTimeout(advance);stopAnimation();buttons(false);$('yard-state').textContent='本輪結束';$('mode').disabled=false;$('pause').disabled=$('end').disabled=true;$('start').textContent='再挑戰一次';let a=total?correct/total:0,rank=total>=15&&a>=.95&&!errors?'S｜明鏡止水':total>=10&&a>=.9&&!errors?'A｜菁英專責':total>=5&&a>=.8?'B｜熟練專責':'C｜持續訓練';$('result').hidden=false;$('result').innerHTML='<strong>'+rank+'</strong><p>最終得分：'+score+'｜正確 '+correct+'/'+total+'｜誤放 '+errors+' 櫃</p>';msg(errors?'先追求零誤放，再提升速度。':'維持核對精度，讓速度與正確率同步提升。');draw()}
+
+const stamps=[1,2,3].map(n=>$('stamp'+n));
+let slot=0;
+function guide(){
+ const job=$('job').value;
+ $('slip').hidden=!['all','paper'].includes(job);
+ $('guide').textContent={
+ basic:'核對櫃號和封條，一致放行，有誤攔截。',
+ scan:'核對兩隻封條。每三櫃隨機一櫃加驗第 3 隻電子封條，請先掃描再判斷。',
+ paper:'核對資料與司機簽名。漏簽或資料不符請攔截，正確時逐聯蓋章後放行。',
+ all:'三聯單常駐。遇電子封條先掃描。漏簽或任一號碼不符請攔截，全部正確才逐聯蓋章放行。'
+ }[job];
+}
+function controls(on){
+ const c=current;
+ const pending=c?.electronic&&!c.scanned;
+ $('scanner').disabled=!on||!pending;
+ stamps.forEach((b,i)=>{b.disabled=!on||pending||!!(c?.marked&(1<<i))});
+ $('hold').disabled=!on||pending;
+ $('pass').disabled=!on||pending||(c?.paper&&c.marked!==7);
+}
+function buttons(on){controls(on)}
+function fields(){
+ const c=current;
+ for(const [id,second,third] of [['physical',c.second,c.scanned?c.third:'待掃描'],['declared',c.secondDoc,c.thirdDoc]]){
+  $(id).hidden=!second;
+  $(id).innerHTML=second?'封條 ②<div class="code">'+second+'</div>'+(c.electronic?'電子封條 ③<div class="code">'+third+'</div>':''):'';
+ }
+ $('scanner').hidden=!c.electronic;
+ $('scanner').textContent=c.scanned?'已讀取 '+c.third+' ・請核對單據':'模擬掃描電子封條 [S]';
+ $('serial').textContent='NO. '+String(total+1).padStart(4,'0');
+ $('copybox').textContent=c.db;
+ $('signature').textContent=c.signed?c.driver:'';
+ stamps.forEach((b,i)=>{const done=!!(c.marked&(1<<i));b.classList.toggle('done',done);b.textContent='第'+(i+1)+'聯'+(done?'已蓋':'蓋章')});
+}
+function prepare(){
+ const c=current,job=$('job').value;
+ const check=job==='scan'||job==='all';
+ if(total%3===0)slot=rnd(3);
+ c.paper=job==='all'||job==='paper';
+ c.electronic=check&&total%3===slot;
+ c.signed=!c.paper||Math.random()>=.25;
+ c.driver=pick(['林大川','劉明遠','周家安','王志宏']);
+ c.marked=0;c.scanned=false;
+ c.second=c.secondDoc=check?'SL '+digits(7):'';
+ c.third=c.thirdDoc=c.electronic?'ES '+digits(7):'';
+ if(check&&!c.match&&Math.random()<.5){
+   c.db=c.box;c.ds=c.seal;
+   if(c.electronic&&Math.random()<.7)c.thirdDoc=alter(c.third,false);
+   else c.secondDoc=alter(c.second,false);
+ }
+ c.reason=[c.box!==c.db?'櫃號不一致':'',c.seal!==c.ds?'第一封條不一致':'',c.second!==c.secondDoc?'第二封條不一致':'',c.third!==c.thirdDoc?'電子封條不一致':'',!c.signed?'司機漏簽':''].filter(Boolean).join('、');
+ c.match=!c.reason;
+ fields();controls(false);
+}
+function ready(){if(!active||paused||locked)return false;tick();return active}
+$('scanner').onclick=()=>{
+ if(!ready()||!current.electronic||current.scanned)return;
+ current.scanned=true;fields();controls(true);msg('掃描完成，請比對第 3 隻電子封條。','#8fe5ff');
+};
+stamps.forEach((b,i)=>b.onclick=()=>{
+ if(!ready()||!current.paper||b.disabled)return;
+ if(!current.match){answer(true,true);return}
+ current.marked|=1<<i;fields();controls(true);
+ msg(current.marked===7?'三聯均已蓋章，請確認放行。':'已蓋第 '+(i+1)+' 聯，請完成其餘聯次。');
+});
+$('job').onchange=()=>{
+ guide();$('physical').hidden=$('declared').hidden=$('scanner').hidden=true;
+ $('signature').textContent=$('copybox').textContent='';$('serial').textContent='待派車';
+ stamps.forEach((b,i)=>{b.classList.remove('done');b.textContent='第'+(i+1)+'聯蓋章'});
+ for(let id of ['realbox','docbox','realseal','docseal'])$(id).textContent='—';
+ msg('選好難度後按「開始挑戰」。');
+};
+guide();
+
+function next(){if(!active||paused)return;locked=true;buttons(false);let box=pick(['HFGU','XFGU','QSLU','ZNTU','YTRU'])+' '+digits(7),seal='HF '+Array.from({length:7},()=>mode==='hard'?pick('0123456789OISBZG'):rnd(10)).join(''),db=box,ds=seal;if(Math.random()<.44){if(mode!=='easy'&&Math.random()<.33)db=alter(box,false);else ds=alter(seal,mode==='hard');if(mode==='hard'&&Math.random()<.18){db=alter(box,false);if(ds===seal)ds=alter(seal,true)}}current={box,seal,db,ds,match:box===db&&seal===ds};prepare();db=current.db;ds=current.ds;for(const [id,v] of Object.entries({realbox:box,realseal:seal,docbox:db,docseal:ds}))$(id).textContent=v;truckColor=pick(['#ad4937','#246887','#647d4a','#856740','#80516e']);signal='#ed5454';gateAngle=0;truckX=-23;setScene('arrival');kick()}
+function answer(pass,badStamp=false){if(!active||paused||locked||(current.electronic&&!current.scanned)||(pass&&current.paper&&current.marked!==7&&!badStamp))return;tick();if(!active)return;locked=true;buttons(false);total++;const ok=pass===current.match,reason=current.reason;let delta;if(ok){correct++;combo++;best=Math.max(best,combo);delta=(pass?100:150)+(combo%5===0?100:0);msg((pass?'✓ 正確放行':'✓ 正確攔截：'+reason)+'　+'+delta+' 分'+(combo%5===0?'｜連擊獎勵！':''),'#74e8b2')}else{combo=0;delta=badStamp?-50:pass?-200:-50;if(pass&&!badStamp)errors++;msg((badStamp?'錯誤蓋章，已攔截：'+reason:pass?'✕ 錯誤放行：'+reason:'✕ 資料一致，不應攔截')+'　'+delta+' 分','#ffa9ad')}if(badStamp)pass=false;score+=delta;signal=pass?(ok?'#42dd8a':'#fbbf24'):'#ed5454';setScene(pass?'exit':'hold');kick();draw()}
+function finish(){active=paused=false;clearInterval(timer);clearTimeout(advance);stopAnimation();buttons(false);$('yard-state').textContent='本輪結束';$('job').disabled=$('mode').disabled=false;$('pause').disabled=$('end').disabled=true;$('start').textContent='再挑戰一次';let a=total?correct/total:0,rank=total>=15&&a>=.95&&!errors?'S｜明鏡止水':total>=10&&a>=.9&&!errors?'A｜菁英專責':total>=5&&a>=.8?'B｜熟練專責':'C｜持續訓練';$('result').hidden=false;$('result').innerHTML='<strong>'+rank+'</strong><p>最終得分：'+score+'｜正確 '+correct+'/'+total+'｜誤放 '+errors+' 櫃</p>';msg(errors?'先追求零誤放，再提升速度。':'維持核對精度，讓速度與正確率同步提升。');draw()}
 function tick(){if(!active||paused||mode==='practice')return;remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));draw();if(!remaining)finish()}
-function start(){clearInterval(timer);clearTimeout(advance);stopAnimation();mode=$('mode').value;duration=remaining=durationFor(mode);score=total=correct=combo=best=errors=0;active=true;paused=locked=false;deadline=Date.now()+duration*1000;$('mode').disabled=true;$('pause').disabled=$('end').disabled=false;$('pause').textContent='暫停';$('start').textContent='重新開始';$('result').hidden=true;msg('作業開始！請仔細核對兩份資料。','#7dd3fc');next();draw();timer=setInterval(tick,150)}
-$('start').onclick=start;$('end').onclick=finish;$('pass').onclick=()=>answer(true);$('hold').onclick=()=>answer(false);$('mode').onchange=()=>{mode=$('mode').value;remaining=duration=durationFor(mode);draw()};$('pause').onclick=()=>{if(!active)return;if(!paused){tick();if(!active)return;paused=true;clearTimeout(advance);stopAnimation();buttons(false);$('pause').textContent='繼續';msg('作業暫停。','#ffdc82')}else{paused=false;deadline=Date.now()+remaining*1000;$('pause').textContent='暫停';if(scenePhase==='inspect')buttons(true);else kick();msg('繼續核對資料。')}};document.addEventListener('keydown',e=>{if(e.repeat||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.key.toLowerCase()==='f')answer(true);if(e.key.toLowerCase()==='j')answer(false)});draw();
+function start(){clearInterval(timer);clearTimeout(advance);stopAnimation();mode=$('mode').value;duration=remaining=durationFor(mode);score=total=correct=combo=best=errors=0;active=true;paused=locked=false;deadline=Date.now()+duration*1000;$('job').disabled=$('mode').disabled=true;$('pause').disabled=$('end').disabled=false;$('pause').textContent='暫停';$('start').textContent='重新開始';$('result').hidden=true;msg('作業開始！請仔細核對兩份資料。','#7dd3fc');next();draw();timer=setInterval(tick,150)}
+$('start').onclick=start;$('end').onclick=finish;$('pass').onclick=()=>answer(true);$('hold').onclick=()=>answer(false);$('mode').onchange=()=>{mode=$('mode').value;remaining=duration=durationFor(mode);draw()};$('pause').onclick=()=>{if(!active)return;if(!paused){tick();if(!active)return;paused=true;clearTimeout(advance);stopAnimation();buttons(false);$('pause').textContent='繼續';msg('作業暫停。','#ffdc82')}else{paused=false;deadline=Date.now()+remaining*1000;$('pause').textContent='暫停';if(scenePhase==='inspect')buttons(true);else kick();msg('繼續核對資料。')}};document.addEventListener('keydown',e=>{if(e.repeat||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.key.toLowerCase()==='s'&&!e.ctrlKey&&!e.metaKey)$('scanner').click();if(e.key.toLowerCase()==='f')answer(true);if(e.key.toLowerCase()==='j')answer(false)});draw();
 })();
 </script><script src="../music/player.js"></script></body></html>
