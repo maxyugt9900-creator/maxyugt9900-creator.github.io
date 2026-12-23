@@ -16,7 +16,11 @@ function spinName(top,side) {
   return spins[top>.12?1:top<-.12?2:side<-.12?3:side>.12?4:5];
 }
 const aimX = [-.78,0,.78], aimD = [.84,.54,.25];
-const zoneName = (c,r) => ['左','中','右'][c] + ['長球','中段','短球'][r];
+const zoneName = (c,r) => [
+  ['左長球','中路長球','右長球'],
+  ['左中段','正中央','右中段'],
+  ['左短球','中路短球','右短球']
+][r][c];
 
 class RallyMatch {
   constructor(event = ()=>{}, random = Math.random) {

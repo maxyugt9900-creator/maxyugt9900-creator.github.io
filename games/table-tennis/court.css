@@ -124,7 +124,7 @@ dialog h3,dialog label {display:block; margin:17px 0 10px; font-size:15px}
   #laser {padding:8px}
   header {height:59px}
 }
-@media(max-width:900px) and (orientation:portrait), (max-width:700px) {
+@media(max-width:900px) and (orientation:portrait), (max-width:599px) {
   body {width:min(100% - 16px,650px)}
   header {height:54px}
   .brand svg {width:30px; height:28px}
@@ -174,13 +174,21 @@ dialog h3,dialog label {display:block; margin:17px 0 10px; font-size:15px}
   #energyText {font-size:11px}
   #laser {padding:4px}
 }
-@media(min-width:701px) and (max-width:900px) and (orientation:landscape) {
+@media(min-width:600px) and (max-width:900px) and (orientation:landscape), (min-width:600px) and (max-height:540px) and (orientation:landscape) {
   main {grid-template-columns:1fr 250px; gap:9px}
   body {width:calc(100% - 14px)}
   header {height:48px}
   .score,.settings {height:39px}
   .ticker {height:37px; font-size:12px}
   .team b,.team small,#settings,#assist {font-size:12px}
+  .team {gap:5px}
+  .points {font-size:25px; width:1.65em}
+  .rally {padding:0 7px}
+  .rally strong {font-size:17px}
+  .rally small {font-size:10px}
+  .ticker {padding:0 7px; gap:8px}
+  .ticker button span {display:none}
+  nav a,nav button {font-size:12px; padding:0 7px}
   aside {gap:5px; padding:0 9px 10px}
   .hint,kbd {display:none}
   h2 {font-size:13px}
@@ -189,4 +197,25 @@ dialog h3,dialog label {display:block; margin:17px 0 10px; font-size:15px}
   #laser {padding:6px}
   #hit {height:39px}
   #meter {margin-top:4px}
+}
+
+@media(min-width:600px) and (max-height:540px) and (orientation:landscape) {
+  body {width:min(100% - 14px, max(570px,131.58svh + 108px)); padding-bottom:0}
+  header {height:38px}
+  h1 {font-size:19px}
+  .brand svg {width:30px; height:28px}
+  nav a,nav button,nav button:nth-child(-n+2) {height:30px}
+  .score {height:35px}
+  .ticker,.settings {height:30px}
+  .ticker button {height:24px}
+  .actions {gap:5px}
+  #grid button {height:24px}
+  #hit {height:34px; font-size:16px}
+  #laser {padding:4px 6px}
+  #laser span {font-size:13px}
+  #meter {height:5px}
+  #spins button {height:26px; font-size:13px}
+  .pad,#spins {margin-top:3px; gap:4px}
+  aside {padding-bottom:8px; gap:4px}
+  footer {display:none}
 }
