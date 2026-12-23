@@ -1,0 +1,192 @@
+* { box-sizing:border-box }
+:root {
+  color-scheme:dark; --ink:#eef5ff; --soft:#a5b7d5; --border:#354568; --cyan:#5bf3e5;
+  --gold:#ffdf51; --navy:#121b33; --blue:#1c2a49; --red:#ff7979;
+  font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+body {
+  margin:0 auto; padding:0 0 12px; color:var(--ink);
+  width:min(1132px, 100% - 36px, max(888px, 131.58svh + 55px));
+  background:radial-gradient(ellipse at 32% 26%,#18244280,transparent 72%),
+    repeating-linear-gradient(135deg,#ffffff02 0 1px,transparent 1px 6px),#090e1e;
+  -webkit-tap-highlight-color:transparent;
+}
+button,a,select {color:inherit; font:inherit; font-weight:700; text-decoration:none; cursor:pointer; touch-action:manipulation}
+button,a {display:flex; align-items:center; justify-content:center; gap:7px; border:none; background:none; padding:0}
+button:disabled { cursor:default }
+button:focus-visible,a:focus-visible,select:focus-visible {outline:2px solid white; outline-offset:2px}
+button:not(:disabled):active {transform:translateY(1px)}
+button,a,main {user-select:none; -webkit-user-select:none}
+svg:not([width]) {flex:none; width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+header,nav,.brand,footer,.team,.ticker,h2,.settings,.actions button span,form {display:flex; align-items:center}
+header,footer,.settings,form {justify-content:space-between}
+header {height:clamp(68px,9vh,90px)}
+.brand svg {width:48px; height:42px; filter:drop-shadow(0 3px #04091d)}
+h1 {font-size:clamp(24px,2.5vw,32px); letter-spacing:1px; margin:0 0 0 10px; font-style:italic; font-weight:1000; text-shadow:0 3px #36406b}
+em {display:inline-block; color:var(--gold); font-size:.74em; letter-spacing:2px; text-shadow:0 2px #7c4229; margin-left:4px}
+nav {gap:8px}
+nav a,nav button,.ticker button {font-size:14px; color:#c3d1eb; border:1px solid #34415f; padding:0 12px; border-radius:7px; height:38px; background:#141e35}
+nav button:nth-child(-n+2) {width:38px; padding:0}
+main {display:grid; grid-template-columns:minmax(0,1fr) 308px; gap:18px}
+.arena,aside,dialog {border:1px solid var(--border); border-radius:14px; background:var(--navy); box-shadow:0 6px #060b19,0 18px 50px #0003}
+.arena {overflow:hidden; display:flex; flex-direction:column}
+.score {display:grid; grid-template-columns:1fr auto auto auto 1fr; align-items:stretch; height:68px; background:linear-gradient(90deg,#153f53,#14223c 30%,#0e152b 43% 57%,#261e39 70%,#4b253a)}
+.team {min-height:0; justify-content:flex-start; gap:13px; text-align:left; color:var(--cyan)}
+.team canvas {height:100%; width:auto; background:linear-gradient(115deg,#206778 25%,#258493 25% 36%,#206778 36% 45%,#164055 45%); border-right:2px solid #5ae7e6}
+.team.cpu {text-align:right; flex-direction:row-reverse; color:var(--red)}
+.cpu canvas {border:0; border-left:2px solid var(--red); background:linear-gradient(-115deg,#91394e 25%,#b14b57 25% 36%,#91394e 36% 45%,#5b2a42 45%)}
+.team small,.rally small {font:bold 13px monospace; letter-spacing:1.5px}
+.team b {display:block; color:white; font-size:18px; white-space:nowrap; line-height:1.35}
+.team i {display:inline-block; width:9px; height:9px; background:var(--gold); border-radius:50%; box-shadow:0 0 7px #ffe74388; vertical-align:1px}
+.points {align-self:center; font:1000 38px/1 monospace; width:2em; text-align:center; color:var(--cyan); text-shadow:0 3px #176377; letter-spacing:-2px}
+#ai {color:var(--red); text-shadow:0 3px #7b273e}
+.rally {align-self:center; border-inline:1px solid var(--border); padding:0 18px; text-align:center}
+.rally small {display:block; color:var(--soft); font-size:11px}
+.rally strong {display:block; font:bold 23px/1.15 monospace; color:var(--gold)}
+canvas {display:block; image-rendering:pixelated}
+.field {position:relative; margin:auto 0; background:#111a32}
+#court {width:100%; aspect-ratio:400/304; touch-action:none; cursor:crosshair; outline:none}
+#banner,#cut {position:absolute; text-align:center; pointer-events:none; font-weight:900; color:var(--gold); text-shadow:0 3px #070924}
+#banner {left:0; right:0; top:51%; transform:translateY(-50%); background:#090d22eb; padding:12px; border-block:2px solid #565d88}
+#banner b {font-size:clamp(22px,3vw,36px); letter-spacing:3px}
+#banner span {display:block; color:white; font-size:14px; margin-top:4px}
+#cut {top:14%; right:6%; font-style:italic; font-size:clamp(20px,3.2vw,42px); transform:skew(-5deg); letter-spacing:2px}
+.ticker {height:50px; gap:14px; background:#111930; padding:0 14px; font-size:14px}
+.ticker b {color:var(--gold)}
+.ticker span {color:var(--soft)}
+.ticker button {margin-left:auto; padding:0 9px; height:31px; font-size:13px}
+.ticker svg {width:14px; height:14px}
+aside {display:flex; flex-direction:column; justify-content:space-between; padding:0 17px 17px; gap:14px}
+.settings {height:55px; border-bottom:1px solid #2c3a5b; gap:4px}
+.settings button {font-size:14px; gap:5px}
+#settings span {font-size:12px; color:var(--soft); font-weight:500}
+#assist {color:var(--soft); font-size:12px}
+#assist i {display:block; width:28px; height:16px; border-radius:10px; padding:3px; background:#435272}
+#assist i:after {content:""; display:block; width:10px; height:10px; border-radius:50%; background:#d9e6ff}
+#assist[aria-pressed=true] i {background:var(--cyan)}
+#assist[aria-pressed=true] i:after {margin-left:auto; background:#093038}
+h2 {font-size:16px; margin:0; gap:7px; font-weight:800; letter-spacing:.5px}
+h2 svg,.settings svg {color:var(--cyan)}
+#target {color:var(--gold); font-size:14px; margin-left:auto}
+.pad {display:grid; grid-template-columns:19px 1fr; margin:12px 0 8px}
+.depth {display:grid; align-items:center; color:var(--soft); font-size:12px}
+#grid {display:grid; grid-template-columns:repeat(3,1fr); gap:3px; background:#0a1225; padding:4px; border:1px solid #405276; border-radius:7px; touch-action:none}
+#grid button {height:clamp(31px,5vh,45px); background:#1b3e55; border:1px solid #2a5669; border-radius:3px; touch-action:none}
+#grid button:after {content:""; width:6px; height:6px; background:#6698ac; border-radius:100%}
+#grid button[aria-pressed=true] {background:#4c4931; border:2px solid var(--gold); color:var(--gold)}
+#grid button[aria-pressed=true]:after {display:none}
+#grid button[aria-pressed=false] svg {display:none}
+#grid button svg {height:22px; width:22px}
+.hint,dialog p {margin:0; color:var(--soft); font-size:13px; line-height:1.6}
+.hint {text-align:center}
+#spins {display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-top:12px}
+#spins button {font-size:14px; height:clamp(34px,5vh,45px); gap:6px; background:var(--blue); border:1px solid #344668; border-radius:6px; box-shadow:0 2px #080f21}
+kbd {font:700 12px monospace; color:#b2c4e3; background:#101a30; padding:2px 4px; border-radius:3px}
+#spins [aria-pressed=true],#roster [aria-pressed=true] {color:var(--cyan); border-color:var(--cyan); background:#173c4b}
+.actions {display:grid; gap:11px}
+#laser {display:block; width:100%; border:1px solid #404d68; padding:11px 13px; background:#1d2944; border-radius:8px}
+#laser span {gap:7px; font-size:15px}
+#energyText {font:bold 14px monospace; color:var(--soft); margin-left:auto}
+#laser svg {color:var(--gold)}
+#laser:enabled {background:#443723; border-color:var(--gold); color:var(--gold)}
+#meter {margin-top:9px; height:8px; background:#0c1327; position:relative}
+#meter i {height:100%; background:linear-gradient(90deg,#ff963e,var(--gold))}
+#meter:after {content:""; position:absolute; inset:0; background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#19233b calc(10% - 2px) 10%)}
+#hit,#new {padding:8px; height:clamp(47px,6.5vh,62px); color:#241c17; background:linear-gradient(#ffe874,#ffcd3d); border-top:2px solid #fff396; border-radius:8px; box-shadow:0 4px #bc7126,0 6px #070e22; font-size:20px; font-weight:900; gap:12px}
+#hit kbd {background:#e5ad26; color:#4e330f; border:1px solid #c0871a; padding:3px 5px}
+#hit:disabled {filter:saturate(.3)}
+footer {color:#8395b9; font-size:13px; margin-top:17px}
+footer span:first-child {font:bold 12px monospace; letter-spacing:2px}
+footer i {color:#9aacd1}
+dialog {padding:21px; width:min(94%,482px); color:var(--ink); max-height:90svh}
+dialog::backdrop {background:#040716c9}
+dialog h2 {font-size:21px}
+dialog .close {width:34px; height:34px; font-size:25px; background:var(--blue); border-radius:5px}
+dialog p {margin-top:11px; font-size:14px; line-height:1.7}
+dialog p b {color:var(--cyan)}
+dialog h3,dialog label {display:block; margin:17px 0 10px; font-size:15px}
+#roster {display:grid; grid-template-columns:repeat(5,1fr); gap:5px}
+#roster button {display:block; background:var(--blue); font-size:13px; padding:5px 1px; border:1px solid var(--border); border-radius:6px}
+#roster canvas {width:100%; margin-bottom:4px; background:#0d152966}
+#profile {min-height:3.5em}
+#difficulty {display:block; width:100%; background:var(--blue); border:1px solid var(--border); padding:10px; border-radius:6px}
+#new {width:100%; margin-top:20px; font-size:17px}
+#setup p:last-child {text-align:center; font-size:12px}
+@media(hover:hover){
+  button:not(:disabled):hover,nav a:hover,#spins button:hover,#grid button:hover {filter:brightness(1.23)}
+}
+@media(min-width:901px) and (max-height:760px) {
+  aside {gap:10px; padding-bottom:13px}
+  .score {height:58px}
+  .ticker {height:42px}
+  .settings {height:44px}
+  .pad,#spins {margin-top:7px}
+  #laser {padding:8px}
+  header {height:59px}
+}
+@media(max-width:900px) and (orientation:portrait), (max-width:700px) {
+  body {width:min(100% - 16px,650px)}
+  header {height:54px}
+  .brand svg {width:30px; height:28px}
+  h1 {font-size:21px; margin-left:4px}
+  em {font-size:13px; letter-spacing:0; margin:0}
+  nav {gap:4px}
+  nav button,nav a,nav button:nth-child(-n+2) {width:31px; height:31px; padding:0; font-size:0; gap:0}
+  nav span {display:none}
+  nav svg:not([width]) {width:17px; height:17px}
+  main {grid-template-columns:100%; gap:10px}
+  .arena,aside {border-radius:9px}
+  .score {height:clamp(43px,11vw,58px)}
+  .team {gap:6px}
+  .team small,.rally small {font-size:10px; letter-spacing:1px}
+  .team b {font-size:14px}
+  .points {font-size:25px; width:1.65em}
+  .rally {padding:0 7px}
+  .rally strong {font-size:17px}
+  .ticker {height:37px; padding:0 7px; gap:7px; font-size:12px}
+  .ticker button {height:28px; padding:0 7px}
+  .ticker button span {display:none}
+  aside {display:grid; grid-template-columns:1fr 1fr; grid-template-areas:"actions actions" "aim spin" "settings settings"; gap:11px 12px; padding:10px}
+  .settings {grid-area:settings; height:32px; border:0; border-top:1px solid #324365; padding-top:6px}
+  .aim {grid-area:aim}
+  .spin {grid-area:spin}
+  .actions {grid-area:actions; grid-template-columns:1fr 1fr; margin-bottom:4px}
+  .actions kbd,.spin kbd,.hint {display:none}
+  #laser {padding:4px 8px}
+  #laser span {font-size:13px; gap:3px}
+  #hit {font-size:18px; height:46px}
+  h2,#target {font-size:13px}
+  h2 {gap:4px}
+  #meter {margin-top:4px; height:6px}
+  #spins {grid-template-columns:1fr 1fr; gap:5px; margin-top:6px}
+  #spins button {height:34px; font-size:13px}
+  .pad {margin:6px 0 0; grid-template-columns:16px 1fr}
+  #grid {padding:2px; gap:2px}
+  #grid button {height:34px}
+  footer {margin:10px 4px; font-size:11px}
+  footer span:first-child {font-size:10px; letter-spacing:1px}
+}
+@media(max-width:370px){
+  em,.depth {display:none}
+  .team b,.ticker,#target {font-size:11px}
+  .team canvas {height:36px}
+  .pad {grid-template-columns:1fr}
+  #energyText {font-size:11px}
+  #laser {padding:4px}
+}
+@media(min-width:701px) and (max-width:900px) and (orientation:landscape) {
+  main {grid-template-columns:1fr 250px; gap:9px}
+  body {width:calc(100% - 14px)}
+  header {height:48px}
+  .score,.settings {height:39px}
+  .ticker {height:37px; font-size:12px}
+  .team b,.team small,#settings,#assist {font-size:12px}
+  aside {gap:5px; padding:0 9px 10px}
+  .hint,kbd {display:none}
+  h2 {font-size:13px}
+  .pad,#spins {margin:5px 0 0}
+  #grid button,#spins button {height:28px}
+  #laser {padding:6px}
+  #hit {height:39px}
+  #meter {margin-top:4px}
+}
