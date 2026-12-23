@@ -396,16 +396,17 @@ const PixelCourt = (()=>{
     oval(x-1,y-2,4,4,near?'#304064':'#ff4351');
     box(x-3,y-5,4,1,near?'#788cb0':'#ffa276');
   }
-  function athlete(game,near,time,armOnly=false) {
-    const actor=game.players[near?0:1], id=near?game.role:game.rival;
+  function athlete(game,slot,time,armOnly=false) {
+    const near=slot%2===0, actor=game.players[slot], id=actor.role;
     const a=athletes[id], d=near?1:-1;
     const [cx,cy]=surface(actor.x,d*(1-actor.forward));
+    const offset=round(actor.retreat*(near?5:-12));
     const running=Math.abs(actor.move)>.12;
     const frame=running?Math.sign(Math.sin(time*24)):0;
     const bob=running?-2:Math.floor(Math.sin(time*4)+.5);
     const t=clamp(1-actor.swing/.26,0,1);
     const stroke=actor.swing>0 ? Math.sin(t*Math.PI) : 0;
-    const x=cx-d*21+round(stroke*d*5), y=(near?cy+55:115)+bob;
+    const x=cx-d*21+round(stroke*d*5), y=(near?cy+55:115)+bob+offset;
     const lean=round(clamp(actor.move*1.4,-4,4));
     const body=x+lean;
     if (!armOnly) {
@@ -431,12 +432,38 @@ const PixelCourt = (()=>{
     if (near || armOnly) {
       const extension=round(actor.reach*(near?117:85)*Math.max(0,1-t*2));
       const rx=cx+extension-round(d*stroke*13);
-      const ry=cy-(near?6:4)-round(stroke*8)+bob;
-      const elbowX=body+d*17,elbowY=near?y-38:84;
+      const ry=cy-(near?6:4)-round(stroke*8)+bob+offset;
+      const elbowX=body+d*17,elbowY=near?y-38:84+offset;
       limb(body+d*8,y-34,elbowX,elbowY,4,[ink,a.kit[1],a.kit[2]]);
       limb(elbowX,elbowY,rx-d*4,ry+7,3,[ink,'#d27862','#ffbf80']);
       box(rx-d*4-3,ry+9,6,2,a.trim);
-      racket(rx,ry,d,near,near&&game.armed);
+      racket(rx,ry,d,near,slot===0&&game.armed);
+    }
+  }
+  function team(game,side,time,armOnly=false) {
+    if (!game.doubles) {athlete(game,side,time,armOnly);return}
+    const active=game.turn%2===side?game.turn:game.next(game.turn);
+    const near=side===0;
+    for (const slot of [active^2,active]) {
+      const actor=game.players[slot];
+      const onBall=game.turn===slot && game.phase!=='over';
+      const overlap=Math.abs(actor.x-game.players[slot^2].x)<.46;
+      g.save();
+      if (slot!==active && overlap) g.globalAlpha=.44;
+      athlete(game,slot,time,armOnly);
+      if (!armOnly && (slot===active || !overlap)) {
+        const [x,y]=surface(actor.x,(near?1:-1)*(1-actor.forward));
+        const cx=x+(near?-21:21);
+        const cy=near ? y-24+round(actor.retreat*5) : 36-round(actor.retreat*12);
+        const accent=onBall?gold:near?'#67f5ff':'#ff9b91';
+        const tag=['1P','A','AI','B'][slot];
+        box(cx-11,cy-1,23,13,ink);
+        box(cx-10,cy,21,11,onBall?accent:'#101838');
+        letters(tag,cx,cy+2,1,onBall?ink:accent);
+        if (onBall) for(let j=0;j<4;j++)
+          box(cx-3+j,cy+12+j,7-2*j,1,accent);
+      }
+      g.restore();
     }
   }
   function targetMark(x,y,r,col) {
@@ -453,23 +480,29 @@ const PixelCourt = (()=>{
     const [x,y]=surface(game.aim.x,-game.aim.d);
     const ready=game.phase==='ready';
     if (ready || game.incoming) {
-      for(let s of [-1,1]) for(let j=0;j<57;j+=5) {
+      const cross=game.servingCross;
+      if (cross) for(let j=0;j<58;j++) {
+        const [right]=surface(1,-1+j/70);
+        box(202,102+j,right-204,1,'#071a4094');
+        box(402-right,102+j,right-202,1,'#ffeb4817');
+      }
+      for(let s of (cross?[-2,-1]:[-1,1])) for(let j=0;j<57;j+=5) {
         const [u,v]=surface(s/3,-1+j/70);
         box(u,v,1,2,'#cffaff77');
       }
       for(let d of [1/3,2/3]) {
         const [u,v]=surface(1,-d);
-        for(let i=401-u;i<u;i+=5) box(i,v,2,1,'#cffaff77');
+        for(let i=401-u;i<(cross?200:u);i+=5) box(i,v,2,1,'#cffaff77');
       }
     }
-    if (ready && game.server===0) {
+    if (ready && game.serverId===0) {
       const [sx,sy]=surface(game.players[0].x,.97);
       for(let j=1;j<=20;j++) {
         const t=(j+(time*6)%1)/22;
         box(mix(sx,x,t),mix(sy,y,t),2,2,'#fff39da8');
       }
     }
-    g.globalAlpha=ready || game.incoming?1:.53;
+    g.globalAlpha=game.doubles && game.turn!==0 ? .35 : ready || game.incoming?1:.53;
     oval(x,y,9,6,'#ffee441f');
     const r=9+round(Math.sin(time*5));
     targetMark(x,y+1,r,'#4a370e');targetMark(x,y,r,gold);
@@ -522,7 +555,7 @@ const PixelCourt = (()=>{
       const b=game.ball;
       if (!b) {
         if (game.phase==='ready') {
-          const [x,y]=surface(game.players[game.server].x,game.server?-.99:.99);
+          const [x,y]=surface(game.players[game.serverId].x,game.server?-.99:.99);
           drawBall(x,y-16+round(2*Math.sin(this.time*5)),4);
         }
         return;
@@ -563,9 +596,9 @@ const PixelCourt = (()=>{
       const now=this.time;
       g.drawImage(bg,0,0);
       for(let k=0;k<8;k++) if(Math.sin(now*3+k*3.7)>.7) sparkle(10+k*51,57+k%4*5,light);
-      athlete(game,false,now);
+      team(game,1,now);
       g.drawImage(board,0,0);
-      athlete(game,false,now,true);
+      team(game,1,now,true);
       net();
       aim(game,now);
       const b=game.ball;
@@ -581,11 +614,11 @@ const PixelCourt = (()=>{
           box(rx+s*11-2,ry+3,5,2,color);
         }
       }
-      athlete(game,true,now);
+      team(game,0,now);
       this.particles(dt);
       if (game.incoming) {
         // The last gold segment is the perfect swing window.
-        const x=b.endX>0?46:354, y=251;
+        const x=b.endX>0?46:354, y=game.doubles?211:251;
         box(x-32,y-4,65,11,ink);
         box(x-30,y-2,60,7,'#354b7d');
         box(x+4,y-2,14,7,'#288d9f');
@@ -598,8 +631,8 @@ const PixelCourt = (()=>{
         }
       } else if (b?.quality==='perfect' && b.t<.36) {
         const x=b.x0>0?46:354;
-        letters('PERFECT!',x,237,1,ink,.3);
-        letters('PERFECT!',x,236,1,gold,.3);
+        letters('PERFECT!',x,game.doubles?208:237,1,ink,.3);
+        letters('PERFECT!',x,game.doubles?207:236,1,gold,.3);
       }
       if (game.phase==='ready' && !game.paused) {
         g.drawImage(prompts[game.lastPoint??2],0,0);

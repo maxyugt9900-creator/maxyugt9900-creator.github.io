@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1021">
 <title>心流桌球：雷射光束｜心流遊戲室</title>
-<link rel="stylesheet" href="table-tennis/court.css?v=4.0.1">
+<link rel="stylesheet" href="table-tennis/court.css?v=5.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -32,6 +32,10 @@
     </svg>
     <h1>心流桌球 <em>雷射光束</em></h1>
   </div>
+  <div class="modes" role="group" aria-label="對戰模式">
+    <button id="single" aria-pressed="true"><small>1v1</small> 單打</button>
+    <button id="double" aria-pressed="false"><small>2v2</small> 雙打</button>
+  </div>
   <nav aria-label="遊戲選單">
     <button id="sound" aria-label="擊球音效" aria-pressed="true" title="切換擊球音效"><svg><use href="#i-sound"/></svg></button>
     <button id="bgm" aria-label="背景音樂" title="背景音樂"><svg><use href="#i-bgm"/></svg></button>
@@ -45,13 +49,15 @@
       <button class="team" id="choose" title="更換角色與難度">
         <canvas width="32" height="30" id="p1"></canvas>
         <span><small>1P <i id="serve1"></i></small><b id="name1"></b></span>
+        <span class="paired"><small>AI <i id="serve3"></i></small><b id="name3"></b></span>
       </button>
       <b class="points" id="you" aria-label="我方得分">0</b>
       <div class="rally"><small>RALLY</small><strong id="rally">00</strong></div>
       <b class="points" id="ai" aria-label="對手得分">0</b>
       <button class="team cpu" id="opponent" title="更換角色與難度">
         <canvas width="32" height="30" id="p2"></canvas>
-        <span><small><i id="serve2"></i> CPU</small><b id="name2"></b></span>
+        <span><small><i id="serve2"></i> <span id="cpuTitle">CPU</span></small><b id="name2"></b></span>
+        <span class="paired"><small><i id="serve4"></i> CPU B</small><b id="name4"></b></span>
       </button>
     </div>
     <div class="field">
@@ -70,13 +76,16 @@
       <button id="settings"><svg><use href="#i-settings"/></svg>對戰設定 <span id="level"></span></button>
       <button id="assist" aria-pressed="true" title="開啟或關閉自動追球">輔助跑位<i></i></button>
     </div>
+    <div class="paired" id="turnTrack" aria-label="擊球順序">
+      <span>你</span><i>›</i><span>對手 A</span><i>›</i><span>隊友</span><i>›</i><span>對手 B</span>
+    </div>
     <section class="aim">
-      <h2><svg><use href="#i-aim"/></svg>落點控制 <output id="target"></output></h2>
+      <h2><svg><use href="#i-aim"/></svg><span id="aimHeading">落點控制</span> <output id="target"></output></h2>
       <div class="pad">
         <div class="depth" aria-hidden="true"><span>長</span><span>中</span><span>短</span></div>
         <div id="grid" role="group" aria-label="九宮格落點"></div>
       </div>
-      <p class="hint">點選對面球桌，或用方向鍵瞄準</p>
+      <p class="hint" id="aimHint">點選對面球桌，或用方向鍵瞄準</p>
     </section>
     <section class="spin">
       <h2><svg><use href="#i-spin"/></svg>擊球旋轉</h2>
@@ -90,19 +99,27 @@
     </section>
   </aside>
 </main>
-<footer><span>HEARTFLOW <i>ARCADE</i> &nbsp; / &nbsp; 04</span><span>11 分制　·　最長來回 <b id="best">0</b> 板</span></footer>
+<footer><span>HEARTFLOW <i>ARCADE</i> &nbsp; / &nbsp; 05</span><span>11 分制　·　最長來回 <b id="best">0</b> 板</span></footer>
 <dialog id="setup">
   <form method="dialog"><h2>對戰設定</h2><button class="close" aria-label="關閉">×</button></form>
-  <h3>選擇球員</h3>
+  <h3>選擇你的球員</h3>
   <div id="roster"></div>
   <p id="profile"></p>
-  <label for="difficulty">電腦難度</label>
+  <div class="paired">
+    <label for="partner">AI 隊友</label>
+    <select id="partner"></select>
+    <p id="teamPreview"></p>
+  </div>
+  <label for="difficulty">對手難度</label>
   <select id="difficulty"><option>入門球友</option><option selected>穩定型球友</option><option>進攻型高手</option></select>
   <button id="new">開始新局</button>
   <p>開始新局會將比分與能量歸零。</p>
 </dialog>
 <dialog id="instructions">
   <form method="dialog"><h2>操作說明</h2><button class="close" aria-label="關閉">×</button></form>
+  <p><b>雙打輪替</b>　你只操控 1P。你 → 對手 A → AI 隊友 → 對手 B 依序出拍，換發時由上一位接發者發球。黃色標記亮在 1P 時才需要你出手。</p>
+  <p><b>雙打發球</b>　從右半桌發往對角。輪你發球，九宮格只瞄準對方右半桌（畫面左側）。其他人發球時按「開始回合」，三名 AI 會自行發接球。你打完會自動讓位，可先瞄準下一板。</p>
+  <p><b>切換模式</b>　單打、雙打各自保留當頁的進度。切回未完的回合時按繼續。重新整理會清空進度。</p>
   <p><b>瞄準</b>　點或拖曳對面桌面微調黃標，也能按九宮格、方向鍵或數字鍵盤 1–9。上方是長球，下方是近網短球。每次出拍時鎖定落點。</p>
   <p><b>跑位</b>　拖下半場或按 A、D 左右移動，讓球拍對齊藍色接球標記。開啟輔助時，放手會自動追球，遇到大角度仍可主動補位。</p>
   <p><b>揮拍</b>　按空白鍵或發球鈕開球。來球落桌後，在側邊時機條進入黃色區域時揮拍快攻。到位但沒按會自動擋回，落點較保守，連擋容易被調動。太早按就再揮一次。</p>
@@ -114,9 +131,9 @@
   <form method="dialog"><h2>背景音樂</h2><button class="close" aria-label="關閉">×</button></form>
   <div data-bgm-mount></div>
 </dialog>
-<script src="table-tennis/match.js?v=4.0.1"></script>
-<script src="table-tennis/pixels.js?v=4.0"></script>
-<script src="table-tennis/game.js?v=4.0"></script>
+<script src="table-tennis/match.js?v=5.0"></script>
+<script src="table-tennis/pixels.js?v=5.0"></script>
+<script src="table-tennis/game.js?v=5.0"></script>
 <script src="../music/player.js"></script>
 </body>
 </html>

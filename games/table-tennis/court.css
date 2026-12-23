@@ -219,3 +219,77 @@ dialog h3,dialog label {display:block; margin:17px 0 10px; font-size:15px}
   aside {padding-bottom:8px; gap:4px}
   footer {display:none}
 }
+
+/* Match selection and doubles rotation */
+.modes {display:flex; gap:4px; background:#0c142a; border:1px solid var(--border); border-radius:10px; padding:4px}
+.modes button {height:35px; border-radius:6px; padding:0 19px; color:var(--soft); font-size:15px}
+.modes small {font:800 13px monospace; letter-spacing:0}
+.modes button[aria-pressed=true] {background:var(--cyan); color:#09283c; box-shadow:0 2px #14888b}
+body:not([data-mode="double"]) .paired,body:not([data-mode="double"]) #turnTrack {display:none}
+#turnTrack {display:flex; align-items:center; justify-content:space-between; background:#0b1328; padding:5px; border:1px solid #344462; border-radius:7px}
+#turnTrack span {font-size:13px; color:var(--cyan); font-weight:800; padding:4px 6px; border-radius:4px}
+#turnTrack [data-team=red] {color:#ff9b99}
+#turnTrack [aria-current=true] {background:var(--gold); color:#281c0d}
+#turnTrack i {color:#6b7d9c; font:bold 16px monospace}
+#partner {width:100%; border:1px solid var(--border); border-radius:6px; padding:10px; background:var(--blue)}
+#teamPreview {color:var(--soft); font-size:13px}
+[data-mode=double] .team b {font-size:16px}
+[data-mode=double] .team .paired {padding-inline-start:13px; border-left:1px solid #ffffff30}
+[data-mode=double] .cpu .paired {padding-inline:0 13px; border-left:none; border-right:1px solid #ffffff30}
+[data-mode=double] #hit:disabled {background:#293854; color:#c4d4f1; border-color:#475677; box-shadow:0 4px #0b1324; filter:none; cursor:default}
+[data-mode=double] #hit:disabled kbd {display:none}
+[data-mode=double] aside {gap:10px}
+@media(max-width:1080px),(max-height:760px) {
+  .modes button {height:30px; padding:0 12px}
+  [data-mode=double] .team {gap:7px}
+  [data-mode=double] .team b {font-size:14px}
+  [data-mode=double] .team small {font-size:11px; letter-spacing:0}
+  [data-mode=double] .team .paired {padding-inline-start:7px}
+  [data-mode=double] .cpu .paired {padding-inline:0 7px}
+  [data-mode=double] .points {font-size:29px; width:1.65em}
+  [data-mode=double] .rally {padding:0 9px}
+}
+@media(max-width:900px),(max-height:540px) {
+  [data-mode=double] .team canvas {display:none}
+  [data-mode=double] .team {display:grid; gap:0; justify-content:start; padding-left:8px; align-content:center}
+  [data-mode=double] .team.cpu {justify-content:end; padding:0 8px 0 0}
+  [data-mode=double] .team>span {display:flex; gap:6px; align-items:center}
+  [data-mode=double] .team .paired {padding:0; border:0}
+  [data-mode=double] .cpu>span {justify-content:end}
+  [data-mode=double] .team b {font-size:12px}
+  [data-mode=double] .team small {font-size:10px}
+  [data-mode=double] .team i {width:5px; height:5px}
+  [data-mode=double] .points {font-size:23px}
+  [data-mode=double] .rally {padding:0 5px}
+  [data-mode=double] .ticker {gap:6px; font-size:11px; padding:0 7px}
+  [data-mode=double] aside {gap:6px}
+  #turnTrack span {padding:3px; font-size:12px}
+  #turnTrack {padding:3px 6px}
+}
+@media(max-width:900px) and (orientation:portrait), (max-width:599px) {
+  header {flex-wrap:wrap; height:auto; padding:8px 0; gap:7px 0}
+  .modes {order:3; width:100%; padding:3px}
+  .modes button {flex:1; height:30px; font-size:14px}
+  [data-mode=double] aside {grid-template-areas:"turn turn" "actions actions" "aim spin" "settings settings"; gap:9px 11px}
+  #turnTrack {grid-area:turn; padding:2px 8px}
+  #turnTrack span {padding:3px 8px; font-size:12px}
+  [data-mode=double] h2,[data-mode=double] #target {font-size:12px}
+  [data-mode=double] #hit {font-size:16px; gap:5px}
+  [data-mode=double] .settings {height:36px}
+}
+@media(min-width:600px) and (max-width:900px) and (orientation:landscape), (min-width:600px) and (max-height:540px) and (orientation:landscape) {
+  header em,nav span,.modes small {display:none}
+  .modes {padding:2px}
+  .modes button {height:27px; font-size:13px; padding:0 13px}
+  nav {gap:4px}
+  [data-mode=double] aside {gap:4px}
+  #turnTrack {padding:1px 4px}
+  #turnTrack span {font-size:11px; padding:2px 4px}
+  [data-mode=double] #laser span {font-size:12px}
+}
+@media(max-width:360px) {
+  [data-mode=double] .team b,[data-mode=double] .ticker {font-size:10px}
+  [data-mode=double] .team>span {gap:3px}
+  [data-mode=double] h2 svg {display:none}
+}
+

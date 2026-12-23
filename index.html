@@ -107,6 +107,7 @@ body::after {
 .music-status{flex-basis:100%;margin:0;font-size:.83rem;color:#b7c2d6}
 @media(max-width:500px){.music-player{gap:.7rem;padding:.9rem}.music-info{flex-basis:100%}.music-volume{flex:1}.music-volume input{width:70px}}
 .card.go{--accent:#e7c689}.go-board{width:94px;aspect-ratio:1;display:block;position:relative;border:8px solid #c69a5e;border-radius:4px;background:repeating-linear-gradient(90deg,#6b482e 0 1px,transparent 1px 13px),repeating-linear-gradient(0deg,#6b482e 0 1px,transparent 1px 13px),#dfb477;box-shadow:0 0 24px #dcb77155}.go-board i{position:absolute;width:13px;height:13px;border-radius:50%;background:#161b22;box-shadow:1px 2px 3px #0005}.go-board i:nth-child(1){top:7px;left:7px}.go-board i:nth-child(2){top:20px;left:20px;background:#fff3dd}.go-board i:nth-child(3){top:33px;left:20px}.go-board i:nth-child(4){top:33px;left:33px;background:#fff3dd}
+.tt-modes{display:flex;gap:9px;margin-top:auto}.tt-modes .play{flex:1;padding:.68rem .25rem}.tt-modes .play:first-child{background:#1b3142;color:#95eee9;border:1px solid #386771;padding-block:calc(.68rem - 1px)}
 .card.table-tennis{--accent:#82e2dc}.tt-table{width:80px;height:116px;display:block;position:relative;border:2px solid #dbe9e5;border-radius:4px;background:linear-gradient(90deg,transparent 49%,#e1ece7 49% 51%,transparent 51%),linear-gradient(#16616b,#083b49);box-shadow:0 0 26px #37c6c55c}.tt-table:before{content:"";position:absolute;top:50%;left:-5px;right:-5px;height:4px;background:#c2d7d5}.tt-table i{position:absolute;left:13px;bottom:13px;width:31px;height:11px;border-radius:50%;background:#171d25;border:1px solid #dcba88}.tt-table i:nth-child(2){left:34px;top:13px;background:#c44853}.tt-table b{position:absolute;top:35px;left:43px;width:7px;height:7px;border-radius:50%;background:#fff3d7;box-shadow:-6px 12px 5px #ffd77a88,-12px 24px 5px #ffd77a55}
 
 .card.front-gate{--accent:#75d4f7}.gate-art{width:126px;height:79px;position:relative;border:3px solid #bac8d2;border-radius:5px;background:repeating-linear-gradient(90deg,#9a483b 0 13px,#75352d 14px 17px);box-shadow:0 0 24px #67d4ff55}.gate-art:before{content:"";position:absolute;left:49%;height:100%;width:3px;background:#c8d3db}.gate-art:after{content:"✓";position:absolute;right:9px;bottom:8px;padding:1px 8px;border-radius:4px;background:#f6d169;color:#182332;font-weight:900;font-size:19px}
@@ -160,7 +161,8 @@ body::after {
 </article>
       <article class="card table-tennis">
     <div class="art" aria-hidden="true"><span class="tt-table"><i></i><i></i><b></b></span></div>
-    <div class="details"><h2>心流桌球：雷射光束</h2><p>V4.0 像素對決｜用九宮格控深淺、拉開角度，抓準時機打出雷射光束！</p><a class="play" href="games/HeartFlow_TableTennis.html?v=4.0">開始對決 →</a></div>
+    <div class="details"><h2>心流桌球：雷射光束</h2><p>單挑 AI，或選一位 AI 隊友打雙打。輪流出拍，用九宮格控點拉開對手！</p>
+      <div class="tt-modes"><a class="play" href="games/HeartFlow_TableTennis.html?v=5.0">單打 1v1</a><a class="play" href="games/HeartFlow_TableTennis.html?mode=doubles&amp;v=5.0">雙打 2v2</a></div></div>
   </article>
   <article class="card go">
     <div class="art" aria-hidden="true"><span class="go-board"><i></i><i></i><i></i><i></i></span></div>
