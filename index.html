@@ -113,6 +113,10 @@ body::after {
 .card.front-gate{--accent:#75d4f7}.gate-art{width:126px;height:79px;position:relative;border:3px solid #bac8d2;border-radius:5px;background:repeating-linear-gradient(90deg,#9a483b 0 13px,#75352d 14px 17px);box-shadow:0 0 24px #67d4ff55}.gate-art:before{content:"";position:absolute;left:49%;height:100%;width:3px;background:#c8d3db}.gate-art:after{content:"✓";position:absolute;right:9px;bottom:8px;padding:1px 8px;border-radius:4px;background:#f6d169;color:#182332;font-weight:900;font-size:19px}
 
 #video-latest{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}.video{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border);border-radius:12px;background:#121a29}.video img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.video a{color:var(--ink);text-decoration:none}.video strong{display:block;padding:.7rem;overflow-wrap:anywhere}.video>a:last-child{color:var(--muted);font-size:.85rem;padding:0 .7rem .7rem;margin-top:auto}.video>a:hover{color:#ff9ba3}@media(max-width:600px){#video-latest{grid-template-columns:1fr}}
+.card.rally{--accent:#ffda58}
+.rally .art{background:#080f20 url("games/rally/duel.webp") center 45%/cover no-repeat}
+.rally .art:after{content:"";width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 36% 31%,#fff,#fff096 52%,#feac2e);box-shadow:0 0 12px #ffcf55,0 0 28px #ff8a42}
+.rally h2 small{display:inline-block;padding:.04em .45em;border:1px solid #b79a43;border-radius:4px;color:var(--accent);font-size:.55em;vertical-align:middle;margin-left:.55em;letter-spacing:.05em}
 </style>
 </head>
 <body>
@@ -163,6 +167,14 @@ body::after {
     <div class="art" aria-hidden="true"><span class="tt-table"><i></i><i></i><b></b></span></div>
     <div class="details"><h2>心流桌球：雷射光束</h2><p>單挑 AI，或選一位 AI 隊友打雙打。輪流出拍，用九宮格控點拉開對手！</p>
       <div class="tt-modes"><a class="play" href="games/HeartFlow_TableTennis.html?v=5.0">單打 1v1</a><a class="play" href="games/HeartFlow_TableTennis.html?mode=doubles&amp;v=5.0">雙打 2v2</a></div></div>
+  </article>
+  <article class="card rally">
+    <div class="art" aria-hidden="true"></div>
+    <div class="details">
+      <h2>鬥氣桌球<small>試玩版</small></h2>
+      <p>回合制桌球對決。看穿旋轉、蓄氣接球，變線逼出空檔，再用雷射光束搶下 5 分！</p>
+      <a class="play" href="games/HeartFlow_Rally.html">試玩鬥氣桌球 →</a>
+    </div>
   </article>
   <article class="card go">
     <div class="art" aria-hidden="true"><span class="go-board"><i></i><i></i><i></i><i></i></span></div>

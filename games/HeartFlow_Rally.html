@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080e1d">
+<meta name="description" content="鬥氣桌球，心流遊戲室的回合制桌球試玩版。看旋轉、選招、蓄氣變線，與赤羽搶先拿下 5 分。">
+<title>鬥氣桌球｜心流遊戲室</title>
+<link rel="stylesheet" href="rally/game.css">
+<link rel="preload" as="image" href="rally/duel.webp">
+<link rel="preload" as="image" href="rally/swing.webp">
+<script defer src="rally/match.js"></script>
+<script defer src="rally/arena.js"></script>
+<script defer src="rally/game.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="defs"><defs>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+  <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+  <symbol id="silent" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+  <symbol id="bolt" viewBox="0 0 24 24"><path d="M15 1H8L3 14h7L7 24l14-15h-8z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="1"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></symbol>
+  <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/><circle cx="12" cy="12" r="2"/></symbol>
+</defs></svg>
+<main id="shell">
+  <header>
+    <a class="tool" href="../index.html" aria-label="返回心流遊戲室" title="返回心流遊戲室"><svg><use href="#back"/></svg></a>
+    <h1><svg viewBox="0 0 50 42" aria-hidden="true">
+      <path fill="#3ce5ff" d="M4 8h14l-5 4H4zm-4 9h13v4H0zm4 9h14v4H4z"/>
+      <path fill="#ffbd43" d="M36 24l13 12-6 6-12-13z"/>
+      <path fill="#fff" d="M20 1h13v3h5v4h4v13h-4v5h-5v4H20v-3h-5v-5h-2V11h3V6h4z"/>
+      <path fill="#ff574d" d="M22 4h10v3h5v3h2v9h-3v5h-5v3h-9v-3h-4v-4h-2v-8h3V8h3z"/>
+      <path fill="#fff" d="M23 8h8v3h-6v3h-4v-3h2zM6 33h7v7H6z"/>
+    </svg><span>鬥氣<b>桌球</b></span></h1>
+    <span class="beta">試玩版</span>
+    <nav aria-label="遊戲選單">
+      <button class="tool" id="audio" aria-label="擊球音效" aria-pressed="true" title="擊球音效"><svg><use href="#sound"/></svg></button>
+      <button class="tool" id="info" title="玩法說明" aria-label="玩法說明"><svg><use href="#book"/></svg><span>玩法</span></button>
+      <button class="tool" id="config" title="難度與重開" aria-label="難度與重開"><svg><use href="#reset"/></svg><span id="level">標準</span></button>
+    </nav>
+  </header>
+
+  <section class="arena" aria-label="桌球對戰">
+    <div class="scoreboard">
+      <div class="side cyan">
+        <div class="identity"><span class="idtag">1P</span><strong>心流</strong><span class="ki">鬥氣 <i></i><i></i><i></i></span></div>
+        <div class="status"><span>架勢</span><div class="track"><div></div></div><b>100</b></div>
+      </div>
+      <div class="center-score">
+        <div class="numbers" aria-live="polite"><span class="cyan">0</span><i></i><span class="red">0</span></div>
+        <div class="race">搶 5 分</div>
+      </div>
+      <div class="side red">
+        <div class="identity"><span class="idtag">CPU</span><strong>赤羽</strong><span class="ki">鬥氣 <i></i><i></i><i></i></span></div>
+        <div class="status"><span>架勢</span><div class="track"><div></div></div><b>100</b></div>
+      </div>
+    </div>
+    <div class="field" id="field">
+      <canvas id="sky" aria-hidden="true"></canvas>
+      <div class="portrait p1"></div><div class="portrait p2"></div>
+      <canvas id="court" aria-hidden="true"></canvas>
+      <div class="caption" aria-live="polite" aria-atomic="true">
+        <div class="turn" id="turn"></div>
+        <h2 id="title"></h2>
+        <div id="subtitle"></div>
+      </div>
+      <div class="pop cyan" id="hit0"></div><div class="pop red" id="hit1"></div>
+      <div id="cutin" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section id="deck" aria-label="戰術指令">
+    <div class="command">
+      <div class="step">
+        <span id="stepIcon" aria-hidden="true"></span>
+        <h2 id="phase">接球行動</h2>
+      </div>
+      <div id="advice" role="status"></div>
+      <div id="aim" hidden>
+        <span><svg><use href="#target"/></svg>落點</span>
+        <div role="group" aria-label="回擊落點">
+          <button data-lane="0">正手</button><button data-lane="1">中路</button><button data-lane="2">反手</button>
+        </div>
+      </div>
+    </div>
+    <div id="moves" role="group" aria-label="選擇招式">
+      <button class="move" data-i="0"></button>
+      <button class="move" data-i="1"></button>
+      <button class="move" data-i="2"></button>
+      <button class="move" data-i="3"></button>
+    </div>
+    <div class="playbar">
+      <div class="power">
+        <div class="meter-label"><strong><svg><use href="#bolt"/></svg>蓄氣</strong><b id="value">0%</b><span id="forecast"></span></div>
+        <div id="meter" role="meter" aria-label="蓄氣量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fill"></div><div class="zone"></div><i></i></div>
+        <div class="tips"><span>輕點快出拍</span><span>金色區放開最強</span></div>
+      </div>
+      <button id="go"><svg><use href="#bolt"/></svg><span id="action">按住蓄氣</span><span id="release">放開接球</span></button>
+    </div>
+  </section>
+  <section id="result" hidden aria-live="polite">
+    <h2 id="outcome"></h2><p id="reason"></p>
+    <div id="records"></div>
+    <button id="next"></button>
+  </section>
+  <footer><span>HEARTFLOW <b>/</b> RALLY</span>
+    <span class="shortcuts"><kbd>1</kbd>–<kbd>4</kbd> 選招　<kbd>←</kbd> <kbd>→</kbd> 落點　<kbd>空白鍵</kbd> 蓄氣</span>
+    <a href="../index.html">返回遊戲室 ↗</a>
+  </footer>
+</main>
+<dialog id="manual" aria-labelledby="how">
+  <button class="tool close" aria-label="關閉"><svg><use href="#close"/></svg></button>
+  <h2 id="how">怎麼打這一球？</h2>
+  <p>先拿 <b>5 分</b> 就贏，每兩分換發。球會等你下指令，只有按住蓄氣時需要抓時機。</p>
+  <h3>01　看旋轉，選接球方式</h3>
+  <p>快球或必殺用<b>正手嗑球</b>，上旋用<b>反手快推</b>，下旋用<b>正手刮打</b>。選對可減少架勢損耗，成功接球再補 1 格鬥氣。</p>
+  <h3>02　選回擊招式，打向空檔</h3>
+  <p>瞄準對手的正手、中路或反手。離對方站位越遠，越能消耗架勢。連續打相同旋轉和落點，赤羽會更容易看穿。</p>
+  <h3>03　按住蓄氣，放開行動</h3>
+  <p>輕點以 55% 出拍，按住則量表來回移動。在<b>金色區</b>放開可完美出拍。完美接球會讓下一拍威力 +6，完美發球或回擊多得 1 格鬥氣。</p>
+  <h3>04　守住架勢，抓住必殺時機</h3>
+  <p>架勢歸零就失分，下一分恢復。鬥氣最多 3 格、跨分保留。花 2 格用<b>明鏡止水</b>必接並回復架勢，或花 3 格回擊<b>雷射光束</b>。</p>
+  <button class="primary close">回到球場</button>
+</dialog>
+<dialog id="settings" aria-labelledby="restart">
+  <button class="tool close" aria-label="關閉"><svg><use href="#close"/></svg></button>
+  <h2 id="restart">重新開局</h2>
+  <p>選擇赤羽的難度。開始新局會重設比分與鬥氣。</p>
+  <div id="levels" role="group" aria-label="對戰難度">
+    <button data-level="0">練習</button><button data-level="1">標準</button><button data-level="2">強敵</button>
+  </div>
+  <button class="primary" id="newMatch">開始新局</button>
+</dialog>
+</body>
+</html>
